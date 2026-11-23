@@ -1,0 +1,16 @@
+{
+  "galleryreflist": {
+    "fieldset": {
+      "default": "Standard",
+      "styling": "Gestaltung"
+    },
+    "field": {
+      "heading": "Überschrift",
+      "text": "Text"
+    },
+    "note": {
+      "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.",
+      "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus."
+    }
+  }
+}

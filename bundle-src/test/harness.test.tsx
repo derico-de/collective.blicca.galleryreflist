@@ -38,7 +38,7 @@ describe('bundle hygiene', () => {
         [...source.matchAll(/(?:^|\n)\s*import[^'"\n]*["']([^"']+)["']/g)].map((m) => m[1]),
       ),
     ].sort();
-    expect(imported).toEqual(['@plone/registry', 'react', 'react/jsx-runtime']);
+    expect(imported).toEqual(['@plone/registry', 'react', 'react-i18next', 'react/jsx-runtime']);
   });
 
   it('ships its stylesheet scope-wrapped to the three roots', () => {

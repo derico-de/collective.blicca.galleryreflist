@@ -1,6 +1,7 @@
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import config from "@plone/registry";
+import { getI18n } from "react-i18next";
 const GALLERYREFLIST_BLOCK_TYPE = "plone-collective.galleryreflist";
 const REFERENCELIST_BLOCK_TYPE = "plone-collective.referencelist";
 function seededData() {
@@ -46,6 +47,25 @@ function placeholderGallery(gallery = {}) {
     }))
   };
 }
+const galleryreflist$1 = { "fieldset": { "default": "Standard", "styling": "Gestaltung" }, "field": { "heading": "Überschrift", "text": "Text" }, "note": { "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.", "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus." } };
+const de = {
+  galleryreflist: galleryreflist$1
+};
+const galleryreflist = { "fieldset": { "default": "Default", "styling": "Styling" }, "field": { "heading": "Heading", "text": "Text" }, "note": { "no_referencelist": "The Reference List block is not available.", "examples": "Example images. Pick references in the sidebar." } };
+const en = {
+  galleryreflist
+};
+const locales = { de, en };
+function english(key) {
+  const found = key.split(".").reduce((node, part) => node?.[part], en);
+  return typeof found === "string" ? found : key;
+}
+const filledIn = (words, values) => words.replace(/\{\{(\w+)\}\}/g, (slot, name) => values[name] ?? slot);
+function translate(key, values = {}) {
+  const fallback = filledIn(english(key), values);
+  const options = { ...values, defaultValue: fallback, interpolation: { escapeValue: false } };
+  return getI18n()?.t(key, options) ?? fallback;
+}
 const stop = (event) => event.stopPropagation();
 function InlineField({ value, onChange, label }) {
   const ref = useRef(null);
@@ -88,12 +108,12 @@ function InlineField({ value, onChange, label }) {
 function Gallery({ gallery }) {
   const entry = config.blocks?.blocksConfig?.[REFERENCELIST_BLOCK_TYPE];
   if (!entry) {
-    return /* @__PURE__ */ jsx("p", { className: "referencelist-notice", contentEditable: false, children: "The Reference List block is not available." });
+    return /* @__PURE__ */ jsx("p", { className: "referencelist-notice", contentEditable: false, children: translate("galleryreflist.note.no_referencelist") });
   }
   if (hasReferences(gallery)) return /* @__PURE__ */ jsx(entry.edit, { data: gallery });
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(entry.view, { data: placeholderGallery(gallery), isEditMode: true }),
-    /* @__PURE__ */ jsx("p", { className: "referencelist-notice", contentEditable: false, children: "Example images. Pick references in the sidebar." })
+    /* @__PURE__ */ jsx("p", { className: "referencelist-notice", contentEditable: false, children: translate("galleryreflist.note.examples") })
   ] });
 }
 function GalleryReflistEdit({ block, data = {}, onChangeBlock }) {
@@ -112,12 +132,19 @@ function GalleryReflistEdit({ block, data = {}, onChangeBlock }) {
     /* @__PURE__ */ jsx("div", { className: "block block-h3", children: /* @__PURE__ */ jsx("h3", { children: /* @__PURE__ */ jsx(
       InlineField,
       {
-        label: "Heading",
+        label: translate("galleryreflist.field.heading"),
         value: textOf(blocks.heading),
         onChange: setText("heading", "h3")
       }
     ) }) }),
-    /* @__PURE__ */ jsx("div", { className: "block block-p", children: /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(InlineField, { label: "Text", value: textOf(blocks.text), onChange: setText("text", "p") }) }) }),
+    /* @__PURE__ */ jsx("div", { className: "block block-p", children: /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(
+      InlineField,
+      {
+        label: translate("galleryreflist.field.text"),
+        value: textOf(blocks.text),
+        onChange: setText("text", "p")
+      }
+    ) }) }),
     /* @__PURE__ */ jsx(Gallery, { gallery: blocks.gallery })
   ] });
 }
@@ -160,10 +187,10 @@ function GalleryReflistSchema({ formData = {} } = {}) {
     fieldsets: [
       {
         id: "default",
-        title: "Default",
+        title: translate("galleryreflist.fieldset.default"),
         fields: gallery.map(galleryPath)
       },
-      { id: "styling", title: "Styling", fields: styling }
+      { id: "styling", title: translate("galleryreflist.fieldset.styling"), fields: styling }
     ],
     properties: {
       ...Object.fromEntries(gallery.map((name) => [galleryPath(name), inherited[name]])),
@@ -207,6 +234,7 @@ export {
   GalleryReflistIcon,
   GalleryReflistSchema,
   GalleryReflistView,
-  install as default
+  install as default,
+  locales
 };
 //# sourceMappingURL=galleryreflist-block.js.map

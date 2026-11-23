@@ -18,6 +18,7 @@ import {
   type GalleryChild,
   type GalleryReflistData,
 } from './data';
+import { translate } from '../i18n';
 import InlineField from './InlineField';
 
 export type GalleryReflistEditProps = {
@@ -31,7 +32,7 @@ function Gallery({ gallery }: { gallery?: GalleryChild }) {
   if (!entry) {
     return (
       <p className="referencelist-notice" contentEditable={false}>
-        The Reference List block is not available.
+        {translate('galleryreflist.note.no_referencelist')}
       </p>
     );
   }
@@ -40,7 +41,7 @@ function Gallery({ gallery }: { gallery?: GalleryChild }) {
     <>
       <entry.view data={placeholderGallery(gallery)} isEditMode />
       <p className="referencelist-notice" contentEditable={false}>
-        Example images. Pick references in the sidebar.
+        {translate('galleryreflist.note.examples')}
       </p>
     </>
   );
@@ -68,7 +69,7 @@ export function GalleryReflistEdit({ block, data = {}, onChangeBlock }: GalleryR
       <div className="block block-h3">
         <h3>
           <InlineField
-            label="Heading"
+            label={translate('galleryreflist.field.heading')}
             value={textOf(blocks.heading)}
             onChange={setText('heading', 'h3')}
           />
@@ -76,7 +77,11 @@ export function GalleryReflistEdit({ block, data = {}, onChangeBlock }: GalleryR
       </div>
       <div className="block block-p">
         <p>
-          <InlineField label="Text" value={textOf(blocks.text)} onChange={setText('text', 'p')} />
+          <InlineField
+            label={translate('galleryreflist.field.text')}
+            value={textOf(blocks.text)}
+            onChange={setText('text', 'p')}
+          />
         </p>
       </div>
       <Gallery gallery={blocks.gallery} />

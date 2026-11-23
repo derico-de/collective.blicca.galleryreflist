@@ -109,6 +109,11 @@ jobs:
         run: pnpm install --frozen-lockfile
         working-directory: collective.blicca.galleryreflist/bundle-src
 
+      # Literal words in JSX; `eslint.config.js` says what it covers.
+      - name: Lint
+        run: pnpm lint
+        working-directory: collective.blicca.galleryreflist/bundle-src
+
       - name: Typecheck
         run: pnpm typecheck
         working-directory: collective.blicca.galleryreflist/bundle-src

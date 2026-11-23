@@ -1,0 +1,70 @@
+/**
+ * The words this block shows itself: the sidebar's fieldset titles and the
+ * canvas's labels and notices. The gallery fields' own words (titles, hints,
+ * choices) are the Reference List's and stay with its catalog, so they are
+ * not checked here.
+ */
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import config from '@plone/registry';
+
+import referenceListInstall from '../../../collective.blicca.referencelist/bundle-src/src/index';
+import GalleryReflistEdit from '../src/galleryreflist/GalleryReflistEdit';
+import GalleryReflistSchema from '../src/galleryreflist/schema';
+import { locales } from '../src/i18n';
+import { editorIn } from './i18n';
+import { installUpstreamRegistry } from './upstream-registry';
+
+beforeAll(() => {
+  referenceListInstall(installUpstreamRegistry(config as any));
+});
+afterEach(() => {
+  cleanup();
+  editorIn('en');
+});
+
+const germanFor = (key: string): unknown =>
+  key
+    .split('.')
+    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locales.de);
+
+/** The words the block's own sidebar fieldsets and its canvas show, in `cimode`. */
+function ownWords(): string[] {
+  const fieldsets = GalleryReflistSchema().fieldsets.map((fieldset) => fieldset.title);
+  const { container } = render(<GalleryReflistEdit />);
+  const canvas = [
+    ...container.querySelectorAll('textarea'),
+    ...container.querySelectorAll('.referencelist-notice'),
+  ].flatMap((element) => [
+    element.getAttribute('aria-label'),
+    element.getAttribute('placeholder'),
+    element.classList.contains('referencelist-notice') ? element.textContent : null,
+  ]);
+  return [...fieldsets, ...canvas].filter((word): word is string => Boolean(word));
+}
+
+describe('the catalog', () => {
+  // i18next's `cimode` answers every lookup with its key, so a word that
+  // comes back as anything else never went through `translate()`.
+  it('holds a German entry for every word the block shows itself', () => {
+    editorIn('cimode');
+    const words = ownWords();
+    expect(words.length).toBeGreaterThanOrEqual(5);
+    expect(words.filter((word) => !word.startsWith('galleryreflist.'))).toEqual([]);
+    expect(words.filter((key) => typeof germanFor(key) !== 'string')).toEqual([]);
+  });
+
+  it('shows the missing Reference List notice in the catalog too', () => {
+    editorIn('cimode');
+    const blocksConfig = (config as any).blocks.blocksConfig;
+    const entry = blocksConfig['plone-collective.referencelist'];
+    delete blocksConfig['plone-collective.referencelist'];
+    try {
+      const { container } = render(<GalleryReflistEdit />);
+      const key = container.querySelector('.referencelist-notice')?.textContent ?? '';
+      expect(typeof germanFor(key)).toBe('string');
+    } finally {
+      blocksConfig['plone-collective.referencelist'] = entry;
+    }
+  });
+});
