@@ -23,10 +23,16 @@ afterEach(() => {
   editorIn('en');
 });
 
-const germanFor = (key: string): unknown =>
-  key
-    .split('.')
-    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locales.de);
+type Catalog = Record<string, unknown>;
+
+const entryIn = (catalog: Catalog, key: string): unknown =>
+  key.split('.').reduce<unknown>((node, part) => (node as Catalog | undefined)?.[part], catalog);
+
+/** The dotted keys of a nested catalog: `{ a: { b: 'x' } }` gives `['a.b']`. */
+const keysOf = (catalog: Catalog, prefix = ''): string[] =>
+  Object.entries(catalog).flatMap(([name, value]) =>
+    typeof value === 'string' ? [prefix + name] : keysOf(value as Catalog, `${prefix}${name}.`),
+  );
 
 /** The words the block's own sidebar fieldsets and its canvas show, in `cimode`. */
 function ownWords(): string[] {
@@ -46,12 +52,18 @@ function ownWords(): string[] {
 describe('the catalog', () => {
   // i18next's `cimode` answers every lookup with its key, so a word that
   // comes back as anything else never went through `translate()`.
-  it('holds a German entry for every word the block shows itself', () => {
+  it('holds a German and an English entry for every word the block shows itself', () => {
     editorIn('cimode');
     const words = ownWords();
     expect(words.length).toBeGreaterThanOrEqual(5);
     expect(words.filter((word) => !word.startsWith('galleryreflist.'))).toEqual([]);
-    expect(words.filter((key) => typeof germanFor(key) !== 'string')).toEqual([]);
+    for (const catalog of [locales.de, locales.en]) {
+      expect(words.filter((key) => typeof entryIn(catalog, key) !== 'string')).toEqual([]);
+    }
+  });
+
+  it('holds the same words in German and English', () => {
+    expect(keysOf(locales.de).sort()).toEqual(keysOf(locales.en).sort());
   });
 
   it('shows the missing Reference List notice in the catalog too', () => {
@@ -62,7 +74,7 @@ describe('the catalog', () => {
     try {
       const { container } = render(<GalleryReflistEdit />);
       const key = container.querySelector('.referencelist-notice')?.textContent ?? '';
-      expect(typeof germanFor(key)).toBe('string');
+      expect(typeof entryIn(locales.de, key)).toBe('string');
     } finally {
       blocksConfig['plone-collective.referencelist'] = entry;
     }
