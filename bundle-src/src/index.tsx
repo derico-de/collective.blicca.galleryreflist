@@ -34,3 +34,5 @@ export {
   GalleryReflistSchema,
   GalleryReflistView,
 };
+// The editor merges these into its catalog (block add-on contract §1.14).
+export { locales } from './i18n';

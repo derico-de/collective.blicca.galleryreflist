@@ -3,7 +3,13 @@
 ## 1.0.0a4 (unreleased)
 
 
-- Nothing changed yet.
+- The editor half is linted: `pnpm lint` fails on literal JSX text and on a
+  literal `aria-label`, `alt`, `placeholder` or `title`. A test fails when a
+  word the block shows itself does not come from the catalog or lacks its
+  German entry. The two canvas notices, the Heading and Text labels and the
+  Default and Styling fieldset titles moved into the catalog
+  (`locales/en` and `locales/de`), which the bundle now exports for the
+  editor. Pre-commit and CI run lint, typecheck and the tests.
 
 
 ## 1.0.0a3 (2026-11-13)

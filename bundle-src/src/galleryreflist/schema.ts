@@ -5,6 +5,7 @@
  */
 import config from '@plone/registry';
 
+import { translate } from '../i18n';
 import { REFERENCELIST_BLOCK_TYPE, type GalleryReflistData } from './data';
 
 const GALLERY_FIELDS = ['variation', 'linkItems', 'references'];
@@ -27,10 +28,10 @@ export function GalleryReflistSchema({ formData = {} }: { formData?: GalleryRefl
     fieldsets: [
       {
         id: 'default',
-        title: 'Default',
+        title: translate('galleryreflist.fieldset.default'),
         fields: gallery.map(galleryPath),
       },
-      { id: 'styling', title: 'Styling', fields: styling },
+      { id: 'styling', title: translate('galleryreflist.fieldset.styling'), fields: styling },
     ],
     properties: {
       ...Object.fromEntries(gallery.map((name) => [galleryPath(name), inherited[name]])),

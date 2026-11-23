@@ -1,0 +1,16 @@
+{
+  "galleryreflist": {
+    "fieldset": {
+      "default": "Default",
+      "styling": "Styling"
+    },
+    "field": {
+      "heading": "Heading",
+      "text": "Text"
+    },
+    "note": {
+      "no_referencelist": "The Reference List block is not available.",
+      "examples": "Example images. Pick references in the sidebar."
+    }
+  }
+}
