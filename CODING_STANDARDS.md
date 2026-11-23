@@ -10,6 +10,18 @@ measures the rendered element in Chromium: `offsetHeight`, a computed style,
 a line count. A test that reads stylesheet text or renders in jsdom proves a
 rule exists, not that it wins the cascade.
 
+## The block styles its own markup
+
+Its markup uses three kinds of class:
+
+- its own, under the `galleryreflist` prefix, styled in `bundle-src/src/styles.css`;
+- the block anatomy classes (`block`, `block-h3`, `block-p`);
+- those of `collective.blicca.referencelist`, which it depends on (`referencelist-notice`).
+
+An editor utility comes in only as a class string copied verbatim from a
+host widget, together with a test like promoblock's
+`test/borrowed-utilities.test.ts` (contract §6.5).
+
 ## A GenericSetup profile change comes with an upgrade step
 
 Any change under `profiles/` (registry.xml, types, workflows, catalog,
