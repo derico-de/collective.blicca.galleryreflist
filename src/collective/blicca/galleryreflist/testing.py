@@ -11,6 +11,7 @@ from plone.app.testing import IntegrationTesting
 from plone.app.testing import PloneSandboxLayer
 from plone.app.testing import SITE_OWNER_NAME
 from plone.app.testing import SITE_OWNER_PASSWORD
+from plone.blicca.auroraeditor.testing import PLONE_BLICCA_AURORAEDITOR_BROWSER_FIXTURE
 from plone.testing.zope import WSGI_SERVER_FIXTURE
 
 import collective.blicca.galleryreflist
@@ -57,6 +58,28 @@ FUNCTIONAL_TESTING = FunctionalTesting(
 ACCEPTANCE_TESTING = FunctionalTesting(
     bases=(FIXTURE, WSGI_SERVER_FIXTURE),
     name="CollectiveBliccaGalleryreflistLayer:AcceptanceTesting",
+)
+
+
+class CollectiveBliccaGalleryreflistE2ELayer(PloneSandboxLayer):
+    """The site the browser tests drive: the editor's browser base with this
+    add-on and its dependency installed."""
+
+    defaultBases = (PLONE_BLICCA_AURORAEDITOR_BROWSER_FIXTURE,)
+
+    def setUpZope(self, app, configurationContext):
+        self.loadZCML(package=collective.blicca.referencelist)
+        self.loadZCML(package=collective.blicca.galleryreflist)
+
+    def setUpPloneSite(self, portal):
+        self.applyProfile(portal, "collective.blicca.galleryreflist:default")
+
+
+E2E_FIXTURE = CollectiveBliccaGalleryreflistE2ELayer()
+
+E2E_TESTING = FunctionalTesting(
+    bases=(E2E_FIXTURE, WSGI_SERVER_FIXTURE),
+    name="CollectiveBliccaGalleryreflistLayer:E2ETesting",
 )
 
 

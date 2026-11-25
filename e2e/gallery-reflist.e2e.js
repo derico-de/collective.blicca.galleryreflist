@@ -12,23 +12,28 @@
  *     sidebar has no Style control, and a save keeps the stored style.
  *     The styles are put back afterwards.
  *
- * Prerequisites: a running Plone site with collective.blicca.galleryreflist
- * installed, and the mockup bundle (pat-contentbrowser) reachable from the
- * edit page. Configure via environment:
- *   AURORA_E2E_BASE       folder to build the fixture in
- *                         (default http://127.0.0.1:8099/Plone15)
- *   AURORA_E2E_USER       login    (default admin)
- *   AURORA_E2E_PASSWORD   password (default admin)
- *   AURORA_E2E_CHROMIUM   chromium executable (default: playwright-core's)
- *   AURORA_E2E_PAGE_TYPE  fixture portal_type (default Document)
+ * Run through tests/test_e2e.py (`uv run --frozen --extra test invoke e2e`):
+ * the layer serves a Plone site with this add-on installed and hands the
+ * script its URL and login. Variables the script reads:
  *   AURORA_E2E_SHOTS      directory for screenshots of each stage (optional)
- *
- * Run: pnpm e2e   (after `pnpm install` in this directory)
  */
 const path = require('node:path');
-const { chromium } = require('playwright-core');
-const { BASE, USER, PASSWORD, EXECUTABLE, PAGE_TYPE, PNG_B64, api, fail } = require('./support');
+const {
+  BASE,
+  DESKTOP,
+  api,
+  check,
+  login,
+  newContext,
+  remove,
+  run,
+} = require('@blicca/aurora-e2e/smoke-helpers');
 
+// 1x1 transparent PNG
+const PNG_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP8//8/AwAI/AL+p5qgoAAAAABJRU5ErkJggg==';
+const PAGE_TYPE = 'Document';
+const WINDOW = { ...DESKTOP, viewport: { width: 1600, height: 1100 } };
 const FOLDER_ID = 'galleryreflist-e2e';
 const PAGE_ID = 'page';
 const BLOCK_ID = 'gallery-block';
@@ -40,15 +45,10 @@ const ROOT = `${BLOCK} section.galleryreflist`;
 const STYLED = `${BLOCK}.has--blockStyle--feature`;
 const SIDEBAR = '#sidebar';
 
-async function cleanup() {
-  await api('DELETE', `/${FOLDER_ID}/${PAGE_ID}`);
-  await api('DELETE', `/${FOLDER_ID}`);
-}
+const cleanup = () => remove(FOLDER_ID);
 
 function expectEqual(actual, expected, what) {
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    fail(`${what}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
-  } else {
+  if (check(JSON.stringify(actual) === JSON.stringify(expected), `${what}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`)) {
     console.log(`ok: ${what}`);
   }
 }
@@ -73,7 +73,7 @@ const save = async (page) => {
 };
 
 const storedBlock = async () => {
-  const saved = await api('GET', `/${FOLDER_ID}/${PAGE_ID}`);
+  const { body: saved } = await api('GET', `/${FOLDER_ID}/${PAGE_ID}`);
   return saved.blocks.__somersault__.value.find((node) => node.id === BLOCK_ID);
 };
 
@@ -94,12 +94,11 @@ const pickStyle = async (page, option) => {
 const shownStyle = (page) =>
   page.locator(SIDEBAR).getByLabel('Style', { exact: true }).evaluate((button) => button.textContent.trim());
 
-(async () => {
-  await cleanup();
+run('gallery-reflist', async (page, { browser, seen }) => {
   await api('POST', '/', { '@type': 'Folder', id: FOLDER_ID, title: 'Gallery reference list e2e' });
   const uids = {};
   for (const image of IMAGES) {
-    const created = await api('POST', `/${FOLDER_ID}`, {
+    const { body: created } = await api('POST', `/${FOLDER_ID}`, {
       '@type': 'Image',
       ...image,
       image: { data: PNG_B64, encoding: 'base64', filename: `${image.id}.png`, 'content-type': 'image/png' },
@@ -127,9 +126,6 @@ const shownStyle = (page) =>
     blocks_layout: { items: ['__somersault__'] },
   });
 
-  const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
-
   // The placeholder host stays out of the test: it answers with a pixel.
   const catRequests = [];
   await page.route('https://cataas.com/**', (route) => {
@@ -137,19 +133,9 @@ const shownStyle = (page) =>
     route.fulfill({ contentType: 'image/png', body: Buffer.from(PNG_B64, 'base64') });
   });
 
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.stack || String(error)));
-  page.on('dialog', (dialog) => dialog.accept());
-
   let siteStyles;
   try {
-    await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
-    await page.fill('input[name="__ac_name"]', USER);
-    await page.fill('input[name="__ac_password"]', PASSWORD);
-    await Promise.all([
-      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-      page.press('input[name="__ac_password"]', 'Enter'),
-    ]);
+    await login(page);
 
     const edit = `${BASE}/${FOLDER_ID}/${PAGE_ID}/@@aurora-edit`;
     await page.goto(edit, { waitUntil: 'domcontentloaded' });
@@ -213,7 +199,7 @@ const shownStyle = (page) =>
     expectEqual(JSON.stringify(stored).includes('cataas'), false, 'saved: no placeholder is stored');
 
     const asOwner = await page.context().storageState();
-    const owner = await browser.newContext({ storageState: asOwner, viewport: { width: 1600, height: 1100 } });
+    const owner = await newContext(browser, seen, { ...WINDOW, storageState: asOwner });
     const view = await owner.newPage();
     await view.goto(`${BASE}/${FOLDER_ID}/${PAGE_ID}`, { waitUntil: 'domcontentloaded' });
     const published = view.locator('.has--blockStyle--feature > section.galleryreflist');
@@ -283,7 +269,7 @@ const shownStyle = (page) =>
     await shoot(view, '4-public');
 
     // -- 7. no styles registered -----------------------------------------------
-    siteStyles = (await api('GET', CONTROLPANEL)).data.block_styles;
+    siteStyles = (await api('GET', CONTROLPANEL)).body.data.block_styles;
     await api('PATCH', CONTROLPANEL, { block_styles: [] });
     await page.goto(edit, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector(ROOT, { timeout: 90000 });
@@ -298,15 +284,7 @@ const shownStyle = (page) =>
     stored = await storedBlock();
     expectEqual(stored.blocks.heading.children[0].text, 'Our friends again', 'no styles: the save went through');
     expectEqual(stored.blockStyle, 'feature', 'no styles: the save keeps the stored style');
-
-    if (pageErrors.length) fail(`uncaught page errors:\n${pageErrors.join('\n')}`);
-    if (process.exitCode !== 1) console.log('PASS');
   } finally {
     if (siteStyles) await api('PATCH', CONTROLPANEL, { block_styles: siteStyles });
-    await browser.close();
-    await cleanup();
   }
-})().catch((error) => {
-  console.error('E2E crashed:', error);
-  process.exit(1);
-});
+}, { cleanup, context: WINDOW });

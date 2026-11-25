@@ -186,16 +186,19 @@ pnpm typecheck
 uv run --extra test pytest
 ```
 
-`e2e/` drives the block in a running site with playwright-core, from inserting
-it to the published page. The script builds its fixture in the folder
-`AURORA_E2E_BASE` names and removes it again; the add-on must be installed
-there. The header of `e2e/gallery-reflist.e2e.js` lists the other settings.
+`e2e/` drives the block with playwright-core, from inserting it to the published
+page. The suite starts its own Plone through the `E2E_TESTING` layer in
+`testing.py` (the Aurora editor's browser base with this add-on and
+`collective.blicca.referencelist` installed) and builds and removes its fixture
+there. It needs node, pnpm and Chrome or Chromium.
 
 ```bash
-cd e2e
-pnpm install
-AURORA_E2E_BASE=http://localhost:8080/Plone pnpm e2e
+uv run --frozen --extra test invoke e2e
 ```
+
+The task installs `e2e/`'s dependencies, runs `tests/test_e2e.py` and writes the
+output to `var/test-logs/`. `AURORA_E2E_CHROMIUM` names the browser executable
+when it is not `/usr/bin/google-chrome` or `/usr/bin/chromium`.
 
 Every change to a GenericSetup profile XML file needs an upgrade step, even in
 an alpha release. Scaffold it with `plonecli add upgrade_step`.

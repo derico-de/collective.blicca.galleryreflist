@@ -2,6 +2,9 @@
 
 ## 1.0.0a4 (unreleased)
 
+- The browser test starts its own Plone through a plone.app.testing layer
+  and runs with `uv run --frozen --extra test invoke e2e`. It no longer needs
+  a running site, and it uses the shared helpers of `@blicca/aurora-e2e`.
 
 - The editor half is linted: `pnpm lint` fails on literal JSX text and on a
   literal `aria-label`, `alt`, `placeholder` or `title`. A test fails when a
