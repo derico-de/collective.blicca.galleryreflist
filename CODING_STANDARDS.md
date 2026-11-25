@@ -19,8 +19,8 @@ Its markup uses three kinds of class:
 - those of `collective.blicca.referencelist`, which it depends on (`referencelist-notice`).
 
 An editor utility comes in only as a class string copied verbatim from a
-host widget, together with a test like promoblock's
-`test/borrowed-utilities.test.ts` (contract §6.5).
+host widget (contract §6.5). `test/borrowed-utilities.test.ts` checks them;
+the block borrows none at present.
 
 ## A GenericSetup profile change comes with an upgrade step
 

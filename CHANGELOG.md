@@ -2,6 +2,10 @@
 
 ## 1.0.0a4 (unreleased)
 
+- Develop and test against the `@plone/*` packages the editor ships
+  (`@plone/cmsui` 1.0.0-alpha.15).
+- A test fails when a component uses an editor utility class that is in none
+  of those packages, since the editor's sheet then lacks it.
 - The browser test starts its own Plone through a plone.app.testing layer
   and runs with `uv run --frozen --extra test invoke e2e`. It no longer needs
   a running site, and it uses the shared helpers of `@blicca/aurora-e2e`.
