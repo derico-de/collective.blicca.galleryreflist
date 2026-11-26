@@ -158,8 +158,11 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     await shoot(page, '1-seed');
 
     // -- 2. typing -------------------------------------------------------------
+    // Mouse and keys only: fill() focuses the field from the script, and once
+    // hid a click that left the focus with the editor.
     await heading.click();
-    await heading.fill('');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Backspace');
     await page.keyboard.type('Our ends');
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
     await page.keyboard.type('fri', { delay: 50 });
@@ -170,8 +173,15 @@ run('gallery-reflist', async (page, { browser, seen }) => {
       true,
       'typing: the field keeps the focus',
     );
-    await text.click();
-    await text.fill('Picked by hand.');
+    await text.dblclick({ position: { x: 4, y: 8 } });
+    expectEqual(
+      await text.evaluate((field) => field.value.slice(field.selectionStart, field.selectionEnd).trim()),
+      'A',
+      'typing: a double click selects the word under it',
+    );
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Picked by hand.');
+    expectEqual(await text.inputValue(), 'Picked by hand.', 'typing: Ctrl+A selects the field, not the page');
 
     // -- 3. the sidebar --------------------------------------------------------
     await page.locator(SIDEBAR).getByLabel('Style', { exact: true }).waitFor({ timeout: 15000 });
