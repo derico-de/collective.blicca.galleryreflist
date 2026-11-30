@@ -135,7 +135,7 @@ class TestNestedTransforms:
             validate_all=False,
             data={
                 "blocks": {MAIN_REGION: {"@type": PLATE_TYPE, "value": [block]}},
-                "blocks_layout": {"items": [MAIN_REGION]},
+                "blocks_layout": {"items": []},
             },
         )
         return self.doc.blocks[MAIN_REGION]["value"][0]["blocks"]["gallery"]

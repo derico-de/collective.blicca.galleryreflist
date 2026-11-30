@@ -123,7 +123,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
         ],
       },
     },
-    blocks_layout: { items: ['main'] },
+    blocks_layout: { items: [] },
   });
 
   // The placeholder host stays out of the test: it answers with a pixel.
