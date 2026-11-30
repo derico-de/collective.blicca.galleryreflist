@@ -3,7 +3,8 @@
 ## 1.0.0a5 (unreleased)
 
 
-- Nothing changed yet.
+- Develop and test against the `@plone/*` packages the editor ships
+  (`@plone/cmsui` 1.0.0-alpha.19).
 
 
 ## 1.0.0a4 (2026-11-26)
