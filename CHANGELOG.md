@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a5 (unreleased)
+## 1.0.0a5 (2026-11-30)
 
 
 - Develop and test against the `@plone/*` packages the editor ships
