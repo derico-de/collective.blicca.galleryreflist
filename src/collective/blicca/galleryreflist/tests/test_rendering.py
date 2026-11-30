@@ -4,8 +4,8 @@ import pytest
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_ID
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_TYPE
+from plone.blicca.auroraeditor import MAIN_REGION
+from plone.blicca.auroraeditor import PLATE_TYPE
 from plone.blicca.auroraeditor.rendering import render_blocks
 from plone.dexterity.schema import SCHEMA_CACHE
 from plone.restapi.behaviors import IBlocks
@@ -88,7 +88,7 @@ class TestRendering:
         return render_blocks(
             self.doc,
             self.request,
-            {SOMERSAULT_BLOCK_ID: {"@type": SOMERSAULT_BLOCK_TYPE, "value": [node]}},
+            {MAIN_REGION: {"@type": PLATE_TYPE, "value": [node]}},
         )
 
     def test_the_editor_stamps_the_style_on_the_block_wrapper(self):
@@ -134,11 +134,11 @@ class TestNestedTransforms:
         getMultiAdapter((self.doc, self.request), IDeserializeFromJson)(
             validate_all=False,
             data={
-                "blocks": {SOMERSAULT_BLOCK_ID: {"@type": SOMERSAULT_BLOCK_TYPE, "value": [block]}},
-                "blocks_layout": {"items": [SOMERSAULT_BLOCK_ID]},
+                "blocks": {MAIN_REGION: {"@type": PLATE_TYPE, "value": [block]}},
+                "blocks_layout": {"items": []},
             },
         )
-        return self.doc.blocks[SOMERSAULT_BLOCK_ID]["value"][0]["blocks"]["gallery"]
+        return self.doc.blocks[MAIN_REGION]["value"][0]["blocks"]["gallery"]
 
     def test_save_stores_a_resolveuid_reference_and_nothing_derived(self):
         gallery = self.save()
@@ -148,5 +148,5 @@ class TestNestedTransforms:
     def test_serialization_derives_the_items(self):
         self.save()
         serialized = getMultiAdapter((self.doc, self.request), ISerializeToJson)()
-        gallery = serialized["blocks"][SOMERSAULT_BLOCK_ID]["value"][0]["blocks"]["gallery"]
+        gallery = serialized["blocks"][MAIN_REGION]["value"][0]["blocks"]["gallery"]
         assert [item["title"] for item in gallery["items"]] == ["The target"]

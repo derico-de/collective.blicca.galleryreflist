@@ -74,7 +74,7 @@ const save = async (page) => {
 
 const storedBlock = async () => {
   const { body: saved } = await api('GET', `/${FOLDER_ID}/${PAGE_ID}`);
-  return saved.blocks.__somersault__.value.find((node) => node.id === BLOCK_ID);
+  return saved.blocks.main.value.find((node) => node.id === BLOCK_ID);
 };
 
 /** The Reference List's select widget is a plain <select>. */
@@ -110,8 +110,8 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     id: PAGE_ID,
     title: 'Gallery reference list e2e page',
     blocks: {
-      __somersault__: {
-        '@type': '__somersault__',
+      main: {
+        '@type': 'plate',
         value: [
           { type: 'title', children: [{ text: 'Gallery reference list e2e page' }] },
           {
@@ -123,7 +123,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
         ],
       },
     },
-    blocks_layout: { items: ['__somersault__'] },
+    blocks_layout: { items: [] },
   });
 
   // The placeholder host stays out of the test: it answers with a pixel.
