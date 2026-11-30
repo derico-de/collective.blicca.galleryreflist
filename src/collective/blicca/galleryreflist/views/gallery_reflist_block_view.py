@@ -1,7 +1,7 @@
 """The public renderer (``@@aurora-block-plone-collective.galleryreflist``)."""
 
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_ID
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_TYPE
+from plone.blicca.auroraeditor import MAIN_REGION
+from plone.blicca.auroraeditor import PLATE_TYPE
 from plone.blicca.auroraeditor.rendering import BaseBlockView
 from plone.blicca.auroraeditor.rendering import render_blocks
 
@@ -23,7 +23,7 @@ class GalleryReflistBlockView(BaseBlockView):
         return render_blocks(
             self.context,
             self.request,
-            {SOMERSAULT_BLOCK_ID: {"@type": SOMERSAULT_BLOCK_TYPE, "value": self.nodes()}},
+            {MAIN_REGION: {"@type": PLATE_TYPE, "value": self.nodes()}},
         )
 
     def __call__(self):
