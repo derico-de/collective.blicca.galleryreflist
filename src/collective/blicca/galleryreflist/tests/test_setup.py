@@ -15,7 +15,7 @@ from collective.blicca.galleryreflist.interfaces import ICollectiveBliccaGallery
 
 RECORD_NAME = "collective.blicca.galleryreflist.galleryreflist"
 RESOURCE = "++plone++collective.blicca.galleryreflist"
-STYLES_RECORD = "plone.blicca.auroraeditor.block_styles"
+STYLES_RECORD = "plone.blicca.auroraeditor.block_style_fields"
 
 
 def block_addon_records():
@@ -71,23 +71,36 @@ class TestSetup:
         assert status.bundle_url
         assert status.css_url
 
-    def test_styles_added_to_the_editor_list(self):
-        assert getUtility(IRegistry)[STYLES_RECORD] == [
-            ("feature", "Feature"),
-            ("compact", "Compact"),
+    def test_styles_added_to_the_block_style_entry(self):
+        assert getUtility(IRegistry)[STYLES_RECORD]["blockStyle"] == [
+            {"name": "feature", "label": "Feature"},
+            {"name": "compact", "label": "Compact"},
         ]
 
     def test_reinstall_keeps_the_site_styles(self):
         registry = getUtility(IRegistry)
-        registry[STYLES_RECORD] = [("quiet", "Quiet"), ("feature", "Feature")]
+        fields = dict(registry[STYLES_RECORD])
+        fields["blockStyle"] = [
+            {"name": "quiet", "label": "Quiet"},
+            {"name": "feature", "label": "Feature"},
+        ]
+        registry[STYLES_RECORD] = fields
         self.portal.portal_setup.runImportStepFromProfile(
             "profile-collective.blicca.galleryreflist:default", "plone.app.registry"
         )
-        assert registry[STYLES_RECORD] == [
-            ("quiet", "Quiet"),
-            ("feature", "Feature"),
-            ("compact", "Compact"),
+        assert registry[STYLES_RECORD]["blockStyle"] == [
+            {"name": "quiet", "label": "Quiet"},
+            {"name": "feature", "label": "Feature"},
+            {"name": "compact", "label": "Compact"},
         ]
+
+    def test_reinstall_keeps_the_other_style_fields(self):
+        registry = getUtility(IRegistry)
+        before = registry[STYLES_RECORD]["backgroundColor"]
+        self.portal.portal_setup.runImportStepFromProfile(
+            "profile-collective.blicca.galleryreflist:default", "plone.app.registry"
+        )
+        assert registry[STYLES_RECORD]["backgroundColor"] == before
 
     def test_uninstall_profile_is_hidden(self):
         from plone.base.interfaces import INonInstallable

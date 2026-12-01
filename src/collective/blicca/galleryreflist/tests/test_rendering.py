@@ -93,12 +93,14 @@ class TestRendering:
 
     def test_the_editor_stamps_the_style_on_the_block_wrapper(self):
         html = self.render_on_the_page(block_data(blockStyle="feature"))
-        assert "has--blockStyle--feature" in html.split('<section class="galleryreflist">')[0]
+        assert 'data-style-block-style="feature"' in html.split('<section class="galleryreflist">')[0]
 
-    def test_dropped_style_gives_no_class(self):
-        api.portal.set_registry_record("plone.blicca.auroraeditor.block_styles", [])
+    def test_dropped_style_gives_no_attribute(self):
+        fields = dict(api.portal.get_registry_record("plone.blicca.auroraeditor.block_style_fields"))
+        fields["blockStyle"] = []
+        api.portal.set_registry_record("plone.blicca.auroraeditor.block_style_fields", fields)
         html = self.render_on_the_page(block_data(blockStyle="feature"))
-        assert "has--blockStyle" not in html
+        assert "data-style-block-style" not in html
 
     def test_heading_text_is_escaped(self):
         html = self.render(block_data(heading="<script>x</script>"))

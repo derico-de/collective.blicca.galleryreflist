@@ -42,7 +42,7 @@ const CONTROLPANEL = '/@controlpanels/aurora-editor-controlpanel';
 const IMAGES = [1, 2].map((n) => ({ id: `image-${n}`, title: `E2E image ${n}` }));
 const BLOCK = `[data-slate-editor] [data-block-id="${BLOCK_ID}"]`;
 const ROOT = `${BLOCK} section.galleryreflist`;
-const STYLED = `${BLOCK}.has--blockStyle--feature`;
+const STYLED = `${BLOCK}[data-style-block-style="feature"]`;
 const SIDEBAR = '#sidebar';
 
 const cleanup = () => remove(FOLDER_ID);
@@ -212,7 +212,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     const owner = await newContext(browser, seen, { ...WINDOW, storageState: asOwner });
     const view = await owner.newPage();
     await view.goto(`${BASE}/${FOLDER_ID}/${PAGE_ID}`, { waitUntil: 'domcontentloaded' });
-    const published = view.locator('.has--blockStyle--feature > section.galleryreflist');
+    const published = view.locator('[data-style-block-style="feature"] > section.galleryreflist');
     expectEqual(await published.locator('h3').first().textContent(), 'Our friends', 'public: the heading');
     expectEqual(canvasType, await type(published.locator('h3').first()), 'the canvas heading has the public type');
     expectEqual(canvasTextType, await type(published.locator('p').first()), 'the canvas text has the public type');
@@ -279,8 +279,8 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     await shoot(view, '4-public');
 
     // -- 7. no styles registered -----------------------------------------------
-    siteStyles = (await api('GET', CONTROLPANEL)).body.data.block_styles;
-    await api('PATCH', CONTROLPANEL, { block_styles: [] });
+    siteStyles = (await api('GET', CONTROLPANEL)).body.data.block_style_fields;
+    await api('PATCH', CONTROLPANEL, { block_style_fields: { ...siteStyles, blockStyle: [] } });
     await page.goto(edit, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector(ROOT, { timeout: 90000 });
     await page.waitForTimeout(1500);
@@ -295,6 +295,6 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     expectEqual(stored.blocks.heading.children[0].text, 'Our friends again', 'no styles: the save went through');
     expectEqual(stored.blockStyle, 'feature', 'no styles: the save keeps the stored style');
   } finally {
-    if (siteStyles) await api('PATCH', CONTROLPANEL, { block_styles: siteStyles });
+    if (siteStyles) await api('PATCH', CONTROLPANEL, { block_style_fields: siteStyles });
   }
 }, { cleanup, context: WINDOW });

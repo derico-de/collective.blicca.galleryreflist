@@ -44,7 +44,7 @@ describe('bundle hygiene', () => {
   it('ships its stylesheet scope-wrapped to the three roots', () => {
     const css = readFileSync(bundlePath.replace(/\.js$/, '.css'), 'utf8');
     expect(css.trimStart().startsWith('@scope (.aurora-editor, .aurora-editor-portal, .aurora-blocks')).toBe(true);
-    expect(css).toContain('.has--blockStyle--feature');
+    expect(css).toContain('[data-style-block-style=feature]');
   });
 
   it('is importable as a plain ESM module whose default export installs', async () => {
