@@ -1,4 +1,4 @@
-"""Upgrade step 1002 moves the styles into the editor's block_styles record."""
+"""Upgrade step 1002 moves the styles into the editor's block_styles record, then 1012 of the editor takes over."""
 
 import pytest
 from plone.registry import field
@@ -24,7 +24,9 @@ class TestUpgrade1002:
         self.registry = getUtility(IRegistry)
         self.setup = integration["portal"].portal_setup
         self.setup.setLastVersionForProfile(PROFILE, "1001")
-        self.registry[STYLES_RECORD] = []
+        # The editor no longer defines the record; a site not yet at the
+        # editor's 1012 still holds it as a plain one.
+        self.registry.records[STYLES_RECORD] = Record(pairs(), [])
 
     def _old(self, styles):
         """What a 1001 site holds: this package's own record."""
@@ -55,7 +57,7 @@ class TestUpgrade1002:
         self.setup.upgradeProfile(PROFILE, dest="1002")
         assert self.registry[STYLES_RECORD] == []
 
-    def test_creates_the_editor_record_where_missing(self):
+    def test_creates_a_plain_record_where_missing(self):
         del self.registry.records[STYLES_RECORD]
         self._old([("feature", "Feature")])
         self.setup.upgradeProfile(PROFILE, dest="1002")
