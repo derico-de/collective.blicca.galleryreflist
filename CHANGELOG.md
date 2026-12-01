@@ -2,6 +2,17 @@
 
 ## 1.0.0a6 (unreleased)
 
+- Take the block's styles from the `blockStyle` entry of the editor's
+  `block_style_fields` record, which replaces the `block_styles` record. The
+  editor now marks the block wrapper with `data-style-block-style="<name>"`
+  instead of the class `has--blockStyle--<name>`, so a rule reads
+  `[data-style-block-style="<name>"] .galleryreflist`. Requires the editor's
+  upgrade step 1012. The upgrade to 1004 runs it where it is missing, keeps
+  the styles a site has and adds `feature` and `compact`. A theme styling
+  `.has--blockStyle--<name> .galleryreflist` moves its rules to the attribute.
+- The upgrade to 1002 no longer imports the editor's `block_styles` record,
+  which the editor does not define any more, so it still runs on a site
+  that upgrades in order.
 
 - Tests and e2e fixtures store the page body the way the editor now does:
   in the `main` region with `"@type": "plate"`, not in `__somersault__`,

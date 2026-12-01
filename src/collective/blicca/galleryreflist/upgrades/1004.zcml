@@ -1,0 +1,19 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="collective.blicca.galleryreflist">
+
+  <genericsetup:upgradeSteps
+      source="1003"
+      destination="1004"
+      profile="collective.blicca.galleryreflist:default">
+
+    <genericsetup:upgradeStep
+        title="Move the block styles into block_style_fields"
+        description="Move the block styles into the block_style_fields record of plone.blicca.auroraeditor, as the blockStyle entry."
+        handler=".v1004.upgrade"
+        />
+
+  </genericsetup:upgradeSteps>
+
+</configure>

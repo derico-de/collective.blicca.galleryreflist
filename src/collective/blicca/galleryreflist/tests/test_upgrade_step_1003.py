@@ -44,12 +44,12 @@ class TestUpgrade1003:
         self.setup.setLastVersionForProfile(OLD_PROFILE, "1000")
 
     def test_reaches_the_profile_version(self):
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1003")
         assert self.setup.getLastVersionForProfile(PROFILE) == ("1003",)
 
     def test_removes_the_old_layer_records_and_profile_version(self):
         self._leftovers()
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1003")
         assert "derico.blicca.gallerysection" not in repr(list(registered_layers()))
         assert getSiteManager().queryUtility(ILocalBrowserLayerType, name=OLD_LAYER) is None
         assert OLD_RECORD not in self.registry.records
@@ -57,5 +57,5 @@ class TestUpgrade1003:
 
     def test_keeps_this_packages_records(self):
         self._leftovers()
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1003")
         assert OWN_RECORD in self.registry.records

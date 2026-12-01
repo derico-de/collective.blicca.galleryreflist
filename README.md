@@ -84,50 +84,57 @@ Rules worth knowing:
 
 ## Styles
 
-The Style control lists the site's block styles: the Aurora editor's
-`plone.blicca.auroraeditor.block_styles` record, shared by every block that
-offers the control. Edit them as `id|Name` lines in the Aurora Editor control
-panel. Installing this add-on adds `feature|Feature` and `compact|Compact`,
-two examples its stylesheet dresses, and keeps the styles a site already has.
+The Style control lists the `blockStyle` entry of the Aurora editor's
+`plone.blicca.auroraeditor.block_style_fields` record, shared by every block
+that offers the control. Edit it in the Aurora Editor control panel. Installing
+this add-on appends `feature` (Feature) and `compact` (Compact), two examples
+its stylesheet dresses, and keeps the styles a site already has.
 
-An add-on adds its own styles in its `registry.xml`. `purge="false"` adds them
-to the list instead of replacing it:
+An add-on adds its own styles in its `registry.xml`. `purge="false"` on the
+value keeps the entries of the other style fields, and on the element it
+appends the definitions the list does not have yet:
 
 ```xml
 <!-- profiles/default/registry.xml of your theme or add-on -->
 <registry>
-  <record name="plone.blicca.auroraeditor.block_styles">
+  <record name="plone.blicca.auroraeditor.block_style_fields">
     <value purge="false">
-      <element>
-        <element>forest</element>
-        <element>Forest</element>
-      </element>
+      <element key="blockStyle" purge="false">[
+        {"name": "forest", "label": "Forest",
+         "style": {"--forest-background": "#e7f0e4"}}
+      ]</element>
     </value>
   </record>
 </registry>
 ```
 
-`None` is always offered and `none` is not available as an id. An empty list
+`None` is always offered and `none` is not available as a name. An empty list
 hides the Style control.
 
-A block that stored a dropped id keeps the value but renders without a style
-class on both surfaces, until the id is registered again. While other styles
-are registered, its Style control lists the id, until the author picks another.
+A block that stored a dropped name keeps the value but renders without the
+attribute on both surfaces, until the name is registered again. While other
+styles are registered, its Style control lists the name, until the author picks
+another.
 
-The record holds no CSS. The editor puts the class `has--blockStyle--<id>` on
-the block's wrapper, on the public page and on the canvas alike. Style the
-block inside it:
+The editor puts `data-style-block-style="<name>"` on the block's wrapper, on
+the public page and on the canvas alike, with the definition's `style` as
+inline custom properties. Style the block inside it:
 
 ```css
-.has--blockStyle--forest .galleryreflist {
-  background: #e7f0e4;
+[data-style-block-style="forest"] .galleryreflist {
+  background: var(--forest-background);
 }
 ```
+
+The two styles of this add-on carry no `style`: their rules change the
+padding and borders of elements inside the block, which a custom property on
+the wrapper cannot do, so `galleryreflist-block.css` selects them by the
+attribute.
 
 ## Rendered markup
 
 ```html
-<div class="block block-plone-collective-galleryreflist … has--blockStyle--forest">
+<div class="block block-plone-collective-galleryreflist …" data-style-block-style="forest">
   <section class="galleryreflist">
     <div class="block block-h3 …"><h3 id="…">Heading</h3></div>   <!-- only with a heading -->
     <div class="block block-p …"><p>Text</p></div>                <!-- only with a text -->
