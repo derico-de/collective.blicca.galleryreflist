@@ -1,0 +1,31 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="collective.blicca.galleryreflist">
+
+  <genericsetup:registerProfile
+      name="1004"
+      title="collective.blicca.galleryreflist: upgrade to 1004"
+      directory="1004"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      />
+
+  <genericsetup:upgradeSteps
+      source="1003"
+      destination="1004"
+      profile="collective.blicca.galleryreflist:default">
+
+    <genericsetup:upgradeStep
+        title="Move the block styles into block_style_fields"
+        description="A custom upgrade step"
+        handler=".v1004.upgrade"
+        />
+
+    <genericsetup:upgradeDepends
+        title="Apply profile version 1004"
+        import_profile="collective.blicca.galleryreflist.upgrades:1004"
+        />
+
+  </genericsetup:upgradeSteps>
+
+</configure>
