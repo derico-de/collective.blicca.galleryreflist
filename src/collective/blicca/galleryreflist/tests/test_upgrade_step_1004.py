@@ -37,17 +37,17 @@ class TestUpgrade1004:
         return [definition["name"] for definition in self.registry[FIELDS_RECORD]["blockStyle"]]
 
     def test_reaches_the_profile_version(self):
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.setup.getLastVersionForProfile(PROFILE) == ("1004",)
 
     def test_adds_the_definitions(self):
         self._block_styles([])
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.registry[FIELDS_RECORD]["blockStyle"] == OWN
 
     def test_keeps_the_site_styles_and_adds_nothing_twice(self):
         self._block_styles([{"name": "quiet", "label": "Quiet"}, {"name": "feature", "label": "Hervorgehoben"}])
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.registry[FIELDS_RECORD]["blockStyle"] == [
             {"name": "quiet", "label": "Quiet"},
             {"name": "feature", "label": "Hervorgehoben"},
@@ -56,13 +56,13 @@ class TestUpgrade1004:
 
     def test_keeps_the_other_style_fields(self):
         before = self.registry[FIELDS_RECORD]["theme"]
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.registry[FIELDS_RECORD]["theme"] == before
 
     def test_moves_the_styles_step_1002_left_after_the_editor_1012(self):
         self._block_styles([])
         self.registry.records[OLD_STYLES_RECORD] = Record(pairs(), [("forest", "Forest")])
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self._names() == ["forest", "feature", "compact"]
         assert OLD_STYLES_RECORD not in self.registry.records
 
@@ -73,7 +73,7 @@ class TestUpgrade1004:
         self.setup.setLastVersionForProfile(PROFILE, "1001")
         self.registry.records[OLD_STYLES_RECORD] = Record(pairs(), [("quiet", "Quiet")])
         self.registry.records[OLD_OWN_RECORD] = Record(pairs(), [("forest", "Forest"), ("feature", "Feature")])
-        self.setup.upgradeProfile(PROFILE)
+        self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.setup.getLastVersionForProfile(PROFILE) == ("1004",)
         assert self.setup.getLastVersionForProfile(EDITOR_PROFILE) == ("1012",)
         assert self._names() == ["quiet", "forest", "feature", "compact"]

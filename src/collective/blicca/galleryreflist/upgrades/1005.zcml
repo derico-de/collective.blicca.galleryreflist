@@ -1,0 +1,19 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="collective.blicca.galleryreflist">
+
+  <genericsetup:upgradeSteps
+      source="1004"
+      destination="1005"
+      profile="collective.blicca.galleryreflist:default">
+
+    <genericsetup:upgradeStep
+        title="Drop the block style entries"
+        description="Remove the feature and compact entries from the editor&#39;s blockStyle field; the block uses variations now."
+        handler=".v1005.upgrade"
+        />
+
+  </genericsetup:upgradeSteps>
+
+</configure>

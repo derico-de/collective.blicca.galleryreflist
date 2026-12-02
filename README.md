@@ -3,14 +3,14 @@
 A **Gallery Reference List** block for the Aurora editor in [Plone](https://plone.org) Blicca.
 Blicca is the former Plone Classic UI. One block holds a heading, a text and a
 list of hand-picked content items, so an author inserts a whole gallery section
-in one step instead of building it from three blocks. It offers the editor's
-block styles, and brings two of its own.
+in one step instead of building it from three blocks. It brings two
+variations of its own, Feature and Compact.
 
 Typical uses:
 
 - a "Our partners" or "Case studies" section with an introduction;
 - a picture gallery with a heading and a few words above it;
-- the same section in several looks across a site, through its styles.
+- the same section in several looks across a site, through its variations.
 
 The block needs [plone.blicca.auroraeditor](https://github.com/derico-de/plone.blicca.auroraeditor)
 and [collective.blicca.referencelist](https://github.com/collective/collective.blicca.referencelist),
@@ -26,11 +26,11 @@ whose list and content picker it nests. The block's `@type` is
   editor canvas only and are never saved. They disappear as soon as references
   are picked. The heading and text are ordinary saved content, so an author
   replaces them.
-- **The real Reference List.** Variation, Link items and the content picker
+- **The real Reference List.** List layout, Link items and the content picker
   are the Reference List's own fields, its templates apply, and its item
   lookup keeps the list current.
-- **Block styles.** The block offers the editor's Style control. Installing
-  adds two styles its stylesheet dresses to the site's list.
+- **Variations.** The block offers the editor's Variation control with
+  Default, Feature and Compact, which its stylesheet dresses.
 - **Block width and theme** come from the editor's regular block styling
   controls.
 
@@ -57,8 +57,7 @@ dependencies = [
 Then install **Collective Blicca Galleryreflist** from Plone's Add-ons control
 panel, or apply the `collective.blicca.galleryreflist:default` profile. It
 installs the Reference List along with it. Uninstalling removes the block
-registration again. Its two styles stay in the site's list: remove them in the
-Aurora Editor control panel if no other block uses them.
+registration again.
 
 ## Using the block
 
@@ -67,8 +66,8 @@ heading and the text right on the canvas, and fill in the rest in the sidebar.
 
 | Field | What it does |
 |---|---|
-| Style | `None` or one of the site's block styles. Hidden when the site has none |
-| Variation | `Default`, `Summary` or `Grid` |
+| Variation | `Default`, `Feature` or `Compact`, the editor's own control for the block |
+| List layout | The nested Reference List's variation: `Default`, `Summary` or `Grid` |
 | Link items | On by default: each card links to its item |
 | References | The picked items, in order |
 | Block width | The editor's width control |
@@ -82,59 +81,33 @@ Rules worth knowing:
 - Item titles without a list headline are `h3`, the same level as the block's
   heading.
 
-## Styles
+## Variations
 
-The Style control lists the `blockStyle` entry of the Aurora editor's
-`plone.blicca.auroraeditor.block_style_fields` record, shared by every block
-that offers the control. Edit it in the Aurora Editor control panel. Installing
-this add-on appends `feature` (Feature) and `compact` (Compact), two examples
-its stylesheet dresses, and keeps the styles a site already has.
+The block declares three Aurora variations in its `blocksConfig`: `default`
+(Default), `feature` (Feature) and `compact` (Compact). They change only the
+look and have no template. The editor shows them as the block's Variation
+control and stores the chosen id as `variation` on the block.
 
-An add-on adds its own styles in its `registry.xml`. `purge="false"` on the
-value keeps the entries of the other style fields, and on the element it
-appends the definitions the list does not have yet:
-
-```xml
-<!-- profiles/default/registry.xml of your theme or add-on -->
-<registry>
-  <record name="plone.blicca.auroraeditor.block_style_fields">
-    <value purge="false">
-      <element key="blockStyle" purge="false">[
-        {"name": "forest", "label": "Forest",
-         "style": {"--forest-background": "#e7f0e4"}}
-      ]</element>
-    </value>
-  </record>
-</registry>
-```
-
-`None` is always offered and `none` is not available as a name. An empty list
-hides the Style control.
-
-A block that stored a dropped name keeps the value but renders without the
-attribute on both surfaces, until the name is registered again. While other
-styles are registered, its Style control lists the name, until the author picks
-another.
-
-The editor puts `data-style-block-style="<name>"` on the block's wrapper, on
-the public page and on the canvas alike, with the definition's `style` as
-inline custom properties. Style the block inside it:
+The editor puts `data-variation="<id>"` on the block's wrapper, on the public
+page and on the canvas alike. `galleryreflist-block.css` styles Feature and
+Compact by it, and a theme adds rules for them the same way:
 
 ```css
-[data-style-block-style="forest"] .galleryreflist {
-  background: var(--forest-background);
+[data-variation="feature"] .galleryreflist {
+  background: #e7f0e4;
 }
 ```
 
-The two styles of this add-on carry no `style`: their rules change the
-padding and borders of elements inside the block, which a custom property on
-the wrapper cannot do, so `galleryreflist-block.css` selects them by the
-attribute.
+The Reference List's own Variation (`Default`, `Summary`, `Grid`) is the
+List layout field and is stored in the nested gallery.
+
+The block's own words go through the bundle's catalog (`bundle-src/locales`),
+variation titles included.
 
 ## Rendered markup
 
 ```html
-<div class="block block-plone-collective-galleryreflist …" data-style-block-style="forest">
+<div class="block block-plone-collective-galleryreflist …" data-variation="feature">
   <section class="galleryreflist">
     <div class="block block-h3 …"><h3 id="…">Heading</h3></div>   <!-- only with a heading -->
     <div class="block block-p …"><p>Text</p></div>                <!-- only with a text -->
@@ -145,7 +118,7 @@ attribute.
 </div>
 ```
 
-The wrapper is the editor's, with its width, theme and style attributes. The
+The wrapper is the editor's, with its width, theme and variation attributes. The
 nested blocks use the regular block classes, so the site's heading and text
 styles apply. The list inside is the Reference List's own markup. The canvas
 wraps the heading and text the same way, with an input in place of the words.
@@ -157,7 +130,7 @@ The block stores its children the way a container block does:
 ```json
 {
   "@type": "plone-collective.galleryreflist",
-  "blockStyle": "forest",
+  "variation": "feature",
   "blocks": {
     "heading": { "type": "h3", "children": [{ "text": "…" }] },
     "text": { "type": "p", "children": [{ "text": "…" }] },

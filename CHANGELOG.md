@@ -2,6 +2,19 @@
 
 ## 1.0.0a6 (unreleased)
 
+- The block's `feature` and `compact` styles are Aurora variations now:
+  `blocksConfig` declares `variations` (Default, Feature, Compact) instead of
+  `blockStyle: true`, the editor stores the choice as `variation` and marks
+  the wrapper with `data-variation="<id>"`. A theme styling
+  `[data-style-block-style="<name>"] .galleryreflist` selects
+  `[data-variation="<name>"]` instead. The profile no longer adds entries to
+  the editor's `blockStyle` field; upgrade step 1005 removes `feature` and
+  `compact` from a `blockStyle` entry that is still there, after upgrading the
+  editor's profile to 1015. Requires `plone.blicca.auroraeditor` with upgrade
+  step 1015, which moves stored `blockStyle` values to `variation`.
+- The nested Reference List's variation field is titled "List layout" in the
+  sidebar, so it does not clash with the block's own Variation control.
+
 - The gallery's background style field is now `theme`, the name the editor
   gives it (`block_style_fields` entry `theme`, stored as `theme`, rendered as
   `data-style-theme`). Requires `plone.blicca.auroraeditor` with upgrade step

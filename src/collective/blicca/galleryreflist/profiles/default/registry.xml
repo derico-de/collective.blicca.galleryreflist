@@ -17,20 +17,4 @@
     <value key="weight">110</value>
   </records>
 
-  <!-- The block's styles, added to the editor's blockStyle entry. The editor
-       offers them on this block (blockStyle: true) and puts the chosen name
-       on its wrapper as data-style-block-style; galleryreflist-block.css
-       styles them. They need rules for descendants, so the definitions
-       carry no custom properties. purge="false" on the value keeps the other
-       style fields, and on the element it keeps the site's styles and
-       other add-ons'. -->
-  <record name="plone.blicca.auroraeditor.block_style_fields">
-    <value purge="false">
-      <element key="blockStyle" purge="false">[
-  {"name": "feature", "label": "Feature"},
-  {"name": "compact", "label": "Compact"}
-]</element>
-    </value>
-  </record>
-
 </registry>

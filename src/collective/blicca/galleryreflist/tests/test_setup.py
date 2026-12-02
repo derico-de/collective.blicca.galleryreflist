@@ -71,28 +71,19 @@ class TestSetup:
         assert status.bundle_url
         assert status.css_url
 
-    def test_styles_added_to_the_block_style_entry(self):
-        assert getUtility(IRegistry)[STYLES_RECORD]["blockStyle"] == [
-            {"name": "feature", "label": "Feature"},
-            {"name": "compact", "label": "Compact"},
-        ]
+    def test_the_install_adds_no_style_definitions(self):
+        entry = getUtility(IRegistry)[STYLES_RECORD].get("blockStyle", [])
+        assert {"feature", "compact"}.isdisjoint(definition["name"] for definition in entry)
 
     def test_reinstall_keeps_the_site_styles(self):
         registry = getUtility(IRegistry)
         fields = dict(registry[STYLES_RECORD])
-        fields["blockStyle"] = [
-            {"name": "quiet", "label": "Quiet"},
-            {"name": "feature", "label": "Feature"},
-        ]
+        fields["blockStyle"] = [{"name": "quiet", "label": "Quiet"}]
         registry[STYLES_RECORD] = fields
         self.portal.portal_setup.runImportStepFromProfile(
             "profile-collective.blicca.galleryreflist:default", "plone.app.registry"
         )
-        assert registry[STYLES_RECORD]["blockStyle"] == [
-            {"name": "quiet", "label": "Quiet"},
-            {"name": "feature", "label": "Feature"},
-            {"name": "compact", "label": "Compact"},
-        ]
+        assert registry[STYLES_RECORD]["blockStyle"] == [{"name": "quiet", "label": "Quiet"}]
 
     def test_reinstall_keeps_the_other_style_fields(self):
         registry = getUtility(IRegistry)
