@@ -23,7 +23,7 @@ def drop_own_styles(registry):
     fields = dict(registry[RECORD] or {})
     if "blockStyle" not in fields:
         return
-    remaining = [definition for definition in fields["blockStyle"] if definition["name"] not in OWN_STYLES]
+    remaining = [d for d in fields["blockStyle"] if d["name"] not in OWN_STYLES]
     if remaining:
         fields["blockStyle"] = remaining
     else:

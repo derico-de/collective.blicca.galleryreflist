@@ -2,9 +2,9 @@
  * The block's one stylesheet, for the canvas and the public page. The build
  * wraps it in the scope of the Aurora roots, so nothing here names a root.
  *
- * The editor puts the chosen style's name on the block wrapper as
+ * The editor puts the chosen variation's id on the block wrapper as
  * `data-variation="<id>"`; the two below are the variations this package
- * declares, and a theme adds its own the same way.
+ * declares, and a theme may restyle them the same way.
  */
 
 .galleryreflist {
