@@ -171,7 +171,7 @@ function GalleryReflistIcon(props) {
   );
 }
 const GALLERY_FIELDS = ["variation", "linkItems", "references"];
-const STYLING_FIELDS = ["blockWidth", "backgroundColor"];
+const STYLING_FIELDS = ["blockWidth", "theme"];
 const galleryPath = (name) => `blocks.gallery.${name}`;
 function referenceListProperties(formData) {
   const entry = config.blocks?.blocksConfig?.[REFERENCELIST_BLOCK_TYPE];
