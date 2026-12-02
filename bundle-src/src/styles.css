@@ -3,8 +3,8 @@
  * wraps it in the scope of the Aurora roots, so nothing here names a root.
  *
  * The editor puts the chosen style's name on the block wrapper as
- * `data-style-block-style="<id>"`; the two below are the ones this package
- * registers, and a theme adds its own the same way.
+ * `data-variation="<id>"`; the two below are the variations this package
+ * declares, and a theme adds its own the same way.
  */
 
 .galleryreflist {
@@ -42,19 +42,19 @@
   outline-offset: 2px;
 }
 
-[data-style-block-style="feature"] .galleryreflist {
+[data-variation="feature"] .galleryreflist {
   padding: 2rem;
   border-inline-start: 0.25rem solid currentColor;
   background: color-mix(in srgb, currentColor 5%, transparent);
 }
 
 /* The padding is the space above, not the heading's margin on top of it. */
-[data-style-block-style="feature"] .galleryreflist > .block-h3:first-child > h3 {
+[data-variation="feature"] .galleryreflist > .block-h3:first-child > h3 {
   margin-block-start: 0;
 }
-[data-style-block-style="compact"] .galleryreflist .referencelist .item {
+[data-variation="compact"] .galleryreflist .referencelist .item {
   padding-block: 0.75rem;
 }
-[data-style-block-style="compact"] .galleryreflist .referencelist .item.summary picture {
+[data-variation="compact"] .galleryreflist .referencelist .item.summary picture {
   margin-block-end: 0.75rem;
 }

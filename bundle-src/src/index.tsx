@@ -1,14 +1,23 @@
 /**
  * The Gallery Reference List block's Aurora half: one record, one bundle,
- * one `install()`. `blockStyle: true` gives it the editor's Style control
- * (block add-on contract §1.12).
+ * one `install()`. Its `variations` give it the editor's Variation control.
  */
 import { GALLERYREFLIST_BLOCK_TYPE } from './galleryreflist/data';
 import GalleryReflistEdit from './galleryreflist/GalleryReflistEdit';
 import GalleryReflistIcon from './galleryreflist/GalleryReflistIcon';
 import GalleryReflistSchema from './galleryreflist/schema';
 import GalleryReflistView from './galleryreflist/GalleryReflistView';
+import { translate } from './i18n';
 import './styles.css';
+
+// Getters, so the title follows the editor language at the time it is read.
+const variation = (id: string, isDefault = false) => ({
+  id,
+  get title() {
+    return translate(`galleryreflist.variation.${id}`);
+  },
+  ...(isDefault ? { isDefault } : {}),
+});
 
 export const GalleryReflistBlockInfo = {
   id: GALLERYREFLIST_BLOCK_TYPE,
@@ -19,7 +28,7 @@ export const GalleryReflistBlockInfo = {
   blockSchema: GalleryReflistSchema,
   icon: GalleryReflistIcon,
   category: 'referencelist',
-  blockStyle: true,
+  variations: [variation('default', true), variation('feature'), variation('compact')],
 };
 
 export default function install(config: any) {

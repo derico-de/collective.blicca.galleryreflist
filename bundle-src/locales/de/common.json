@@ -11,6 +11,11 @@
     "note": {
       "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.",
       "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus."
+    },
+    "variation": {
+      "default": "Standard",
+      "feature": "Hervorgehoben",
+      "compact": "Kompakt"
     }
   }
 }

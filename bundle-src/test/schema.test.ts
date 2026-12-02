@@ -13,10 +13,10 @@ beforeAll(() => {
 const properties = (formData = {}) =>
   GalleryReflistSchema({ formData }).properties as Record<string, any>;
 
-describe('the style field', () => {
-  it('is the editor’s, so the block declares none of its own', () => {
-    expect(GalleryReflistSchema({ formData: { blockStyle: 'feature' } }).properties).not.toHaveProperty(
-      'blockStyle',
+describe('the block variation', () => {
+  it('is the editor’s field, so the block schema declares none of its own', () => {
+    expect(GalleryReflistSchema({ formData: { variation: 'feature' } }).properties).not.toHaveProperty(
+      'variation',
     );
   });
 });

@@ -44,7 +44,7 @@ describe('bundle hygiene', () => {
   it('ships its stylesheet scope-wrapped to the three roots', () => {
     const css = readFileSync(bundlePath.replace(/\.js$/, '.css'), 'utf8');
     expect(css.trimStart().startsWith('@scope (.aurora-editor, .aurora-editor-portal, .aurora-blocks')).toBe(true);
-    expect(css).toContain('[data-style-block-style=feature]');
+    expect(css).toContain('[data-variation=feature]');
   });
 
   it('is importable as a plain ESM module whose default export installs', async () => {
@@ -55,7 +55,7 @@ describe('bundle hygiene', () => {
     expect(built.default(probe)).toBe(probe);
     expect(probe.blocks.blocksConfig['plone-collective.galleryreflist']).toMatchObject({
       id: 'plone-collective.galleryreflist',
-      blockStyle: true,
     });
+    expect(probe.blocks.blocksConfig['plone-collective.galleryreflist']).not.toHaveProperty('blockStyle');
   });
 });

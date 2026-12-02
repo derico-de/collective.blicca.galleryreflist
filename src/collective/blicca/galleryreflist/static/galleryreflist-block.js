@@ -47,11 +47,11 @@ function placeholderGallery(gallery = {}) {
     }))
   };
 }
-const galleryreflist$1 = { "fieldset": { "default": "Standard", "styling": "Gestaltung" }, "field": { "heading": "Überschrift", "text": "Text" }, "note": { "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.", "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus." } };
+const galleryreflist$1 = { "fieldset": { "default": "Standard", "styling": "Gestaltung" }, "field": { "heading": "Überschrift", "text": "Text" }, "note": { "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.", "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus." }, "variation": { "default": "Standard", "feature": "Hervorgehoben", "compact": "Kompakt" } };
 const de = {
   galleryreflist: galleryreflist$1
 };
-const galleryreflist = { "fieldset": { "default": "Default", "styling": "Styling" }, "field": { "heading": "Heading", "text": "Text" }, "note": { "no_referencelist": "The Reference List block is not available.", "examples": "Example images. Pick references in the sidebar." } };
+const galleryreflist = { "fieldset": { "default": "Default", "styling": "Styling" }, "field": { "heading": "Heading", "text": "Text" }, "note": { "no_referencelist": "The Reference List block is not available.", "examples": "Example images. Pick references in the sidebar." }, "variation": { "default": "Default", "feature": "Feature", "compact": "Compact" } };
 const en = {
   galleryreflist
 };
@@ -212,6 +212,13 @@ function GalleryReflistView({ data = {} }) {
     showGallery && GalleryView ? /* @__PURE__ */ jsx(GalleryView, { data: gallery }) : null
   ] });
 }
+const variation = (id, isDefault = false) => ({
+  id,
+  get title() {
+    return translate(`galleryreflist.variation.${id}`);
+  },
+  ...isDefault ? { isDefault } : {}
+});
 const GalleryReflistBlockInfo = {
   id: GALLERYREFLIST_BLOCK_TYPE,
   title: "Gallery reference list",
@@ -221,7 +228,7 @@ const GalleryReflistBlockInfo = {
   blockSchema: GalleryReflistSchema,
   icon: GalleryReflistIcon,
   category: "referencelist",
-  blockStyle: true
+  variations: [variation("default", true), variation("feature"), variation("compact")]
 };
 function install(config2) {
   config2.blocks.blocksConfig[GALLERYREFLIST_BLOCK_TYPE] = GalleryReflistBlockInfo;
