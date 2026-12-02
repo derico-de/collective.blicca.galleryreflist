@@ -6,7 +6,8 @@
     },
     "field": {
       "heading": "Überschrift",
-      "text": "Text"
+      "text": "Text",
+      "list_variation": "Listenlayout"
     },
     "note": {
       "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.",

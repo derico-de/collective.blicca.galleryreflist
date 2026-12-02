@@ -29,7 +29,10 @@ describe('the gallery fields', () => {
       .blockSchema({ formData: {} }).properties;
     const schema = GalleryReflistSchema();
     expect(schema.fieldsets[0].fields).toEqual(PATHS);
-    expect((schema.properties as any)['blocks.gallery.variation']).toEqual(inherited.variation);
+    expect((schema.properties as any)['blocks.gallery.variation']).toEqual({
+      ...inherited.variation,
+      title: 'List layout',
+    });
   });
 
   it('resolve to the widgets the Reference List designed them for', () => {

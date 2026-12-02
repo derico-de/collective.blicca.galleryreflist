@@ -6,7 +6,8 @@
     },
     "field": {
       "heading": "Heading",
-      "text": "Text"
+      "text": "Text",
+      "list_variation": "List layout"
     },
     "note": {
       "no_referencelist": "The Reference List block is not available.",

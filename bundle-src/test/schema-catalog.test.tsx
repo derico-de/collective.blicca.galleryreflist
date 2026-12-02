@@ -37,7 +37,11 @@ const keysOf = (catalog: Catalog, prefix = ''): string[] =>
 
 /** The words the block's own sidebar fieldsets and its canvas show, in `cimode`. */
 function ownWords(): string[] {
-  const fieldsets = GalleryReflistSchema().fieldsets.map((fieldset) => fieldset.title);
+  const schema = GalleryReflistSchema();
+  const fieldsets = [
+    ...schema.fieldsets.map((fieldset) => fieldset.title),
+    (schema.properties as any)['blocks.gallery.variation'].title,
+  ];
   const { container } = render(<GalleryReflistEdit />);
   const canvas = [
     ...container.querySelectorAll('textarea'),

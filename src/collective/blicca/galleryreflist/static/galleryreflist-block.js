@@ -47,11 +47,11 @@ function placeholderGallery(gallery = {}) {
     }))
   };
 }
-const galleryreflist$1 = { "fieldset": { "default": "Standard", "styling": "Gestaltung" }, "field": { "heading": "Überschrift", "text": "Text" }, "note": { "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.", "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus." }, "variation": { "default": "Standard", "feature": "Hervorgehoben", "compact": "Kompakt" } };
+const galleryreflist$1 = { "fieldset": { "default": "Standard", "styling": "Gestaltung" }, "field": { "heading": "Überschrift", "text": "Text", "list_variation": "Listenlayout" }, "note": { "no_referencelist": "Der Block Referenzliste ist nicht verfügbar.", "examples": "Beispielbilder. Wählen Sie Referenzen in der Seitenleiste aus." }, "variation": { "default": "Standard", "feature": "Hervorgehoben", "compact": "Kompakt" } };
 const de = {
   galleryreflist: galleryreflist$1
 };
-const galleryreflist = { "fieldset": { "default": "Default", "styling": "Styling" }, "field": { "heading": "Heading", "text": "Text" }, "note": { "no_referencelist": "The Reference List block is not available.", "examples": "Example images. Pick references in the sidebar." }, "variation": { "default": "Default", "feature": "Feature", "compact": "Compact" } };
+const galleryreflist = { "fieldset": { "default": "Default", "styling": "Styling" }, "field": { "heading": "Heading", "text": "Text", "list_variation": "List layout" }, "note": { "no_referencelist": "The Reference List block is not available.", "examples": "Example images. Pick references in the sidebar." }, "variation": { "default": "Default", "feature": "Feature", "compact": "Compact" } };
 const en = {
   galleryreflist
 };
@@ -173,6 +173,7 @@ function GalleryReflistIcon(props) {
 const GALLERY_FIELDS = ["variation", "linkItems", "references"];
 const STYLING_FIELDS = ["blockWidth", "theme"];
 const galleryPath = (name) => `blocks.gallery.${name}`;
+const withOwnTitle = (name, property) => name === "variation" ? { ...property, title: translate("galleryreflist.field.list_variation") } : property;
 function referenceListProperties(formData) {
   const entry = config.blocks?.blocksConfig?.[REFERENCELIST_BLOCK_TYPE];
   const schema = entry?.blockSchema?.({ formData: formData.blocks?.gallery ?? {} });
@@ -193,7 +194,7 @@ function GalleryReflistSchema({ formData = {} } = {}) {
       { id: "styling", title: translate("galleryreflist.fieldset.styling"), fields: styling }
     ],
     properties: {
-      ...Object.fromEntries(gallery.map((name) => [galleryPath(name), inherited[name]])),
+      ...Object.fromEntries(gallery.map((name) => [galleryPath(name), withOwnTitle(name, inherited[name])])),
       ...Object.fromEntries(styling.map((name) => [name, inherited[name]]))
     },
     required: []
