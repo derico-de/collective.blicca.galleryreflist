@@ -96,11 +96,11 @@ class TestSetup:
 
     def test_reinstall_keeps_the_other_style_fields(self):
         registry = getUtility(IRegistry)
-        before = registry[STYLES_RECORD]["backgroundColor"]
+        before = registry[STYLES_RECORD]["theme"]
         self.portal.portal_setup.runImportStepFromProfile(
             "profile-collective.blicca.galleryreflist:default", "plone.app.registry"
         )
-        assert registry[STYLES_RECORD]["backgroundColor"] == before
+        assert registry[STYLES_RECORD]["theme"] == before
 
     def test_uninstall_profile_is_hidden(self):
         from plone.base.interfaces import INonInstallable

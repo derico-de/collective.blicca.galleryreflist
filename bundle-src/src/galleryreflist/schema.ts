@@ -9,7 +9,7 @@ import { translate } from '../i18n';
 import { REFERENCELIST_BLOCK_TYPE, type GalleryReflistData } from './data';
 
 const GALLERY_FIELDS = ['variation', 'linkItems', 'references'];
-const STYLING_FIELDS = ['blockWidth', 'backgroundColor'];
+const STYLING_FIELDS = ['blockWidth', 'theme'];
 
 const galleryPath = (name: string) => `blocks.gallery.${name}`;
 
