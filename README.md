@@ -31,7 +31,7 @@ whose list and content picker it nests. The block's `@type` is
   lookup keeps the list current.
 - **Block styles.** The block offers the editor's Style control. Installing
   adds two styles its stylesheet dresses to the site's list.
-- **Block width and background** come from the editor's regular block styling
+- **Block width and theme** come from the editor's regular block styling
   controls.
 
 ## Requirements
@@ -72,7 +72,7 @@ heading and the text right on the canvas, and fill in the rest in the sidebar.
 | Link items | On by default: each card links to its item |
 | References | The picked items, in order |
 | Block width | The editor's width control |
-| Background | A background colour, if the site offers a palette |
+| Theme | A theme, if the site offers some |
 
 Rules worth knowing:
 
@@ -145,7 +145,7 @@ attribute.
 </div>
 ```
 
-The wrapper is the editor's, with its width, background and style classes. The
+The wrapper is the editor's, with its width, theme and style attributes. The
 nested blocks use the regular block classes, so the site's heading and text
 styles apply. The list inside is the Reference List's own markup. The canvas
 wraps the heading and text the same way, with an input in place of the words.

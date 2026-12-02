@@ -2,6 +2,12 @@
 
 ## 1.0.0a6 (unreleased)
 
+- The gallery's background style field is now `theme`, the name the editor
+  gives it (`block_style_fields` entry `theme`, stored as `theme`, rendered as
+  `data-style-theme`). Requires `plone.blicca.auroraeditor` with upgrade step
+  1014, which moves stored values on every page; the block needs no migration
+  of its own.
+
 - Take the block's styles from the `blockStyle` entry of the editor's
   `block_style_fields` record, which replaces the `block_styles` record. The
   editor now marks the block wrapper with `data-style-block-style="<name>"`

@@ -55,9 +55,9 @@ class TestUpgrade1004:
         ]
 
     def test_keeps_the_other_style_fields(self):
-        before = self.registry[FIELDS_RECORD]["backgroundColor"]
+        before = self.registry[FIELDS_RECORD]["theme"]
         self.setup.upgradeProfile(PROFILE)
-        assert self.registry[FIELDS_RECORD]["backgroundColor"] == before
+        assert self.registry[FIELDS_RECORD]["theme"] == before
 
     def test_moves_the_styles_step_1002_left_after_the_editor_1012(self):
         self._block_styles([])
