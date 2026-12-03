@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a6 (unreleased)
+## 1.0.0a6 (2026-12-03)
 
 - The block's `feature` and `compact` styles are Aurora variations now:
   `blocksConfig` declares `variations` (Default, Feature, Compact) instead of
