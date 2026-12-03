@@ -11,6 +11,7 @@ import config from '@plone/registry';
 import referenceListInstall from '../../../collective.blicca.referencelist/bundle-src/src/index';
 import GalleryReflistEdit from '../src/galleryreflist/GalleryReflistEdit';
 import GalleryReflistSchema from '../src/galleryreflist/schema';
+import { GalleryReflistBlockInfo } from '../src/index';
 import { locales } from '../src/i18n';
 import { editorIn } from './i18n';
 import { installUpstreamRegistry } from './upstream-registry';
@@ -36,7 +37,11 @@ const keysOf = (catalog: Catalog, prefix = ''): string[] =>
 
 /** The words the block's own sidebar fieldsets and its canvas show, in `cimode`. */
 function ownWords(): string[] {
-  const fieldsets = GalleryReflistSchema().fieldsets.map((fieldset) => fieldset.title);
+  const schema = GalleryReflistSchema();
+  const fieldsets = [
+    ...schema.fieldsets.map((fieldset) => fieldset.title),
+    (schema.properties as any)['blocks.gallery.variation'].title,
+  ];
   const { container } = render(<GalleryReflistEdit />);
   const canvas = [
     ...container.querySelectorAll('textarea'),
@@ -78,5 +83,32 @@ describe('the catalog', () => {
     } finally {
       blocksConfig['plone-collective.referencelist'] = entry;
     }
+  });
+});
+
+describe('the variations', () => {
+  const { variations } = GalleryReflistBlockInfo as any;
+
+  it('are default, feature and compact, the default marked', () => {
+    expect(variations.map((v: any) => v.id)).toEqual(['default', 'feature', 'compact']);
+    expect(variations.filter((v: any) => v.isDefault).map((v: any) => v.id)).toEqual(['default']);
+  });
+
+  it('declare no template, so they only change the look', () => {
+    expect(variations.filter((v: any) => 'template' in v)).toEqual([]);
+  });
+
+  it('have titles in the catalog, in German and English', () => {
+    editorIn('cimode');
+    const keys = variations.map((v: any) => v.title);
+    expect(keys).toEqual(variations.map((v: any) => `galleryreflist.variation.${v.id}`));
+    for (const catalog of [locales.de, locales.en]) {
+      expect(keys.filter((key: string) => typeof entryIn(catalog, key) !== 'string')).toEqual([]);
+    }
+  });
+
+  it('show the German titles in a German editor', () => {
+    editorIn('de');
+    expect(variations.map((v: any) => v.title)).toEqual(['Standard', 'Hervorgehoben', 'Kompakt']);
   });
 });

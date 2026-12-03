@@ -135,9 +135,9 @@ describe('the gallery on the canvas', () => {
     expect(container.querySelector('.referencelist-notice')).toBeNull();
   });
 
-  it('leaves the style class to the editor’s block wrapper', () => {
+  it('leaves the variation attribute to the editor’s block wrapper', () => {
     const { container } = render(
-      <GalleryReflistEdit block="b1" data={{ ...seededData(), blockStyle: 'feature' }} />,
+      <GalleryReflistEdit block="b1" data={{ ...seededData(), variation: 'feature' }} />,
     );
     expect(container.querySelector('section')?.className).toBe('galleryreflist');
   });

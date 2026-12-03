@@ -13,6 +13,12 @@ const STYLING_FIELDS = ['blockWidth', 'theme'];
 
 const galleryPath = (name: string) => `blocks.gallery.${name}`;
 
+// The editor's own Variation control is the block's; the nested list's choice needs another name.
+const withOwnTitle = (name: string, property: unknown) =>
+  name === 'variation'
+    ? { ...(property as object), title: translate('galleryreflist.field.list_variation') }
+    : property;
+
 function referenceListProperties(formData: GalleryReflistData) {
   const entry = (config as any).blocks?.blocksConfig?.[REFERENCELIST_BLOCK_TYPE];
   const schema = entry?.blockSchema?.({ formData: formData.blocks?.gallery ?? {} });
@@ -34,7 +40,7 @@ export function GalleryReflistSchema({ formData = {} }: { formData?: GalleryRefl
       { id: 'styling', title: translate('galleryreflist.fieldset.styling'), fields: styling },
     ],
     properties: {
-      ...Object.fromEntries(gallery.map((name) => [galleryPath(name), inherited[name]])),
+      ...Object.fromEntries(gallery.map((name) => [galleryPath(name), withOwnTitle(name, inherited[name])])),
       ...Object.fromEntries(styling.map((name) => [name, inherited[name]])),
     },
     required: [],
