@@ -33,7 +33,7 @@ def upgrade(context):
     logger.info("Running upgrade step: Remove the derico.blicca.gallerysection leftovers")
     drop_layer(getSiteManager())
     records = getUtility(IRegistry).records
-    for name in [name for name in records.keys() if name.startswith(OLD_RECORDS)]:
+    for name in [name for name in records if name.startswith(OLD_RECORDS)]:
         del records[name]
     if context.getLastVersionForProfile(OLD_PROFILE) != "unknown":
         context.unsetLastVersionForProfile(OLD_PROFILE)

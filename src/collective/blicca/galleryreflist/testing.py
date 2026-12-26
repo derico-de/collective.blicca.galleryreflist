@@ -1,4 +1,5 @@
 """Testing setup for collective.blicca.galleryreflist."""
+
 import os
 
 import plone.app.theming

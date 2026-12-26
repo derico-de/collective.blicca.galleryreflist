@@ -7,8 +7,7 @@ from zope.component import getUtility
 
 PROFILE = "collective.blicca.galleryreflist:default"
 BLOCK_RECORD = (
-    "plone.blicca.auroraeditor.blockaddons/"
-    "collective.blicca.galleryreflist.galleryreflist.bundle"
+    "plone.blicca.auroraeditor.blockaddons/collective.blicca.galleryreflist.galleryreflist.bundle"
 )
 
 

@@ -32,7 +32,9 @@ def upgrade(context):
         # The editor no longer defines the record. A plain one holds the
         # styles until step 1012 or step 1004 moves them.
         registry.records[STYLES_RECORD] = Record(
-            field.List(value_type=field.Tuple(value_type=field.TextLine(), min_length=2, max_length=2)),
+            field.List(
+                value_type=field.Tuple(value_type=field.TextLine(), min_length=2, max_length=2)
+            ),
             [],
         )
     current = list(registry[STYLES_RECORD] or [])

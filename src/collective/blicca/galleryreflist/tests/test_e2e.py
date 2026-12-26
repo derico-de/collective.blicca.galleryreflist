@@ -1,4 +1,5 @@
 """Browser tests: a Plone site started by the E2E layer, driven by playwright."""
+
 from pathlib import Path
 
 from plone.blicca.auroraeditor import e2e

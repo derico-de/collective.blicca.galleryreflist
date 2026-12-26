@@ -1,4 +1,5 @@
 """Setup handlers for collective.blicca.galleryreflist."""
+
 from plone.base.interfaces import INonInstallable
 from zope.interface import implementer
 
