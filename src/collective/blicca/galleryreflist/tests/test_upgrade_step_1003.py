@@ -1,12 +1,12 @@
 """Upgrade step 1003 removes what derico.blicca.gallerysection left behind."""
 
 import pytest
+from plone.browserlayer.interfaces import ILocalBrowserLayerType
 from plone.browserlayer.utils import register_layer
 from plone.browserlayer.utils import registered_layers
 from plone.registry import field
 from plone.registry import Record
 from plone.registry.interfaces import IRegistry
-from plone.browserlayer.interfaces import ILocalBrowserLayerType
 from ZODB.broken import Broken
 from zope.component import getSiteManager
 from zope.component import getUtility
@@ -15,13 +15,19 @@ from zope.component import getUtility
 PROFILE = "collective.blicca.galleryreflist:default"
 OLD_PROFILE = "derico.blicca.gallerysection:default"
 OLD_LAYER = "derico.blicca.gallerysection"
-OLD_RECORD = "plone.blicca.auroraeditor.blockaddons/derico.blicca.gallerysection.gallerysection.bundle"
-OWN_RECORD = "plone.blicca.auroraeditor.blockaddons/collective.blicca.galleryreflist.galleryreflist.bundle"
+OLD_RECORD = (
+    "plone.blicca.auroraeditor.blockaddons/derico.blicca.gallerysection.gallerysection.bundle"
+)
+OWN_RECORD = (
+    "plone.blicca.auroraeditor.blockaddons/collective.blicca.galleryreflist.galleryreflist.bundle"
+)
 
 
 def broken_layer():
     """A layer class of the removed package, as the ZODB loads it."""
-    return type("IDericoBliccaGallerysectionLayer", (Broken,), {"__module__": f"{OLD_LAYER}.interfaces"})
+    return type(
+        "IDericoBliccaGallerysectionLayer", (Broken,), {"__module__": f"{OLD_LAYER}.interfaces"}
+    )
 
 
 class TestUpgrade1003:

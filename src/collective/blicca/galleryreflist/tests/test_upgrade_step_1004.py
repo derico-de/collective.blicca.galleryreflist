@@ -46,7 +46,10 @@ class TestUpgrade1004:
         assert self.registry[FIELDS_RECORD]["blockStyle"] == OWN
 
     def test_keeps_the_site_styles_and_adds_nothing_twice(self):
-        self._block_styles([{"name": "quiet", "label": "Quiet"}, {"name": "feature", "label": "Hervorgehoben"}])
+        self._block_styles([
+            {"name": "quiet", "label": "Quiet"},
+            {"name": "feature", "label": "Hervorgehoben"},
+        ])
         self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.registry[FIELDS_RECORD]["blockStyle"] == [
             {"name": "quiet", "label": "Quiet"},
@@ -72,7 +75,9 @@ class TestUpgrade1004:
         self.setup.setLastVersionForProfile(EDITOR_PROFILE, "1011")
         self.setup.setLastVersionForProfile(PROFILE, "1001")
         self.registry.records[OLD_STYLES_RECORD] = Record(pairs(), [("quiet", "Quiet")])
-        self.registry.records[OLD_OWN_RECORD] = Record(pairs(), [("forest", "Forest"), ("feature", "Feature")])
+        self.registry.records[OLD_OWN_RECORD] = Record(
+            pairs(), [("forest", "Forest"), ("feature", "Feature")]
+        )
         self.setup.upgradeProfile(PROFILE, dest="1004")
         assert self.setup.getLastVersionForProfile(PROFILE) == ("1004",)
         assert self.setup.getLastVersionForProfile(EDITOR_PROFILE) == ("1012",)

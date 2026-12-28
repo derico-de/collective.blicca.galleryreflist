@@ -1,4 +1,4 @@
-"""Upgrade step 1002 moves the styles into the editor's block_styles record, then 1012 of the editor takes over."""
+"""Step 1002 moves the styles into the editor's block_styles record; its own 1012 takes over."""
 
 import pytest
 from plone.registry import field
