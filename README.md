@@ -17,6 +17,16 @@ and [collective.blicca.referencelist](https://github.com/collective/collective.b
 whose list and content picker it nests. The block's `@type` is
 `plone-collective.galleryreflist`.
 
+## Screenshots
+
+The three variations on a page:
+
+![Gallery sections in the Default, Feature and Compact variation](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/variations.png)
+
+The block in the editor:
+
+![A gallery section in the Feature variation on the editor canvas and its settings in the sidebar](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/editor.png)
+
 ## Features
 
 - **Ready on insert.** A new block starts with an example heading, an example
