@@ -4,6 +4,8 @@
 
 
 - Show screenshots in the README.
+- Ship the example images of a new block with the package: three Unsplash
+  photos replace the cat pictures the editor loaded from cataas.com.
 
 
 ## 1.0.0a6 (2026-12-03)

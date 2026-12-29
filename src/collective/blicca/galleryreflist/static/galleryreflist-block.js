@@ -2,6 +2,9 @@ import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import config from "@plone/registry";
 import { getI18n } from "react-i18next";
+const coast = "" + new URL("examples/coast.jpg", import.meta.url).href;
+const forest = "" + new URL("examples/forest.jpg", import.meta.url).href;
+const lake = "" + new URL("examples/lake.jpg", import.meta.url).href;
 const GALLERYREFLIST_BLOCK_TYPE = "plone-collective.galleryreflist";
 const REFERENCELIST_BLOCK_TYPE = "plone-collective.referencelist";
 function seededData() {
@@ -25,25 +28,24 @@ const withText = (node, type, text) => ({
   children: [{ text }]
 });
 const hasReferences = (gallery) => Array.isArray(gallery?.references) && gallery.references.length > 0;
-const PLACEHOLDER_HOST = "https://cataas.com";
-const PLACEHOLDER_WIDTHS = [480, 640, 800];
+const EXAMPLE_PHOTOS = [lake, forest, coast];
+function photoScale(url) {
+  const slash = url.lastIndexOf("/");
+  return {
+    base_path: url.slice(0, slash),
+    scales: { preview: { download: url.slice(slash + 1), width: 800, height: 450 } }
+  };
+}
 function placeholderGallery(gallery = {}) {
   const { references: _references, ...rest } = gallery;
   return {
     ...rest,
     linkItems: false,
-    items: PLACEHOLDER_WIDTHS.map((width, index) => ({
-      "@id": `${PLACEHOLDER_HOST}/#${index + 1}`,
+    items: EXAMPLE_PHOTOS.map((url, index) => ({
+      "@id": `#example-${index + 1}`,
       title: `Example item ${index + 1}`,
       description: "Shown until references are picked.",
-      image_scales: {
-        image: [
-          {
-            base_path: PLACEHOLDER_HOST,
-            scales: { preview: { download: `cat?filter=mono&width=${width}` } }
-          }
-        ]
-      }
+      image_scales: { image: [photoScale(url)] }
     }))
   };
 }

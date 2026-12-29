@@ -1,3 +1,8 @@
+// `?no-inline` keeps the photos files beside the bundle: a library build embeds them otherwise.
+import coast from './examples/coast.jpg?no-inline';
+import forest from './examples/forest.jpg?no-inline';
+import lake from './examples/lake.jpg?no-inline';
+
 /** The stored block: three children under `blocks`, in `blocks_layout` order. */
 export const GALLERYREFLIST_BLOCK_TYPE = 'plone-collective.galleryreflist';
 export const REFERENCELIST_BLOCK_TYPE = 'plone-collective.referencelist';
@@ -36,9 +41,15 @@ export const withText = (node: TextNode | undefined, type: string, text: string)
 export const hasReferences = (gallery?: GalleryChild) =>
   Array.isArray(gallery?.references) && gallery.references.length > 0;
 
-const PLACEHOLDER_HOST = 'https://cataas.com';
-// One URL per image, or the browser shows the one cached cat three times.
-const PLACEHOLDER_WIDTHS = [480, 640, 800];
+const EXAMPLE_PHOTOS = [lake, forest, coast];
+
+function photoScale(url: string) {
+  const slash = url.lastIndexOf('/');
+  return {
+    base_path: url.slice(0, slash),
+    scales: { preview: { download: url.slice(slash + 1), width: 800, height: 450 } },
+  };
+}
 
 /**
  * Items the Reference List's own view draws until references are picked. Canvas
@@ -50,18 +61,11 @@ export function placeholderGallery(gallery: GalleryChild = {}): GalleryChild {
   return {
     ...rest,
     linkItems: false,
-    items: PLACEHOLDER_WIDTHS.map((width, index) => ({
-      '@id': `${PLACEHOLDER_HOST}/#${index + 1}`,
+    items: EXAMPLE_PHOTOS.map((url, index) => ({
+      '@id': `#example-${index + 1}`,
       title: `Example item ${index + 1}`,
       description: 'Shown until references are picked.',
-      image_scales: {
-        image: [
-          {
-            base_path: PLACEHOLDER_HOST,
-            scales: { preview: { download: `cat?filter=mono&width=${width}` } },
-          },
-        ],
-      },
+      image_scales: { image: [photoScale(url)] },
     })),
   };
 }
