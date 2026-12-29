@@ -7,7 +7,7 @@ committed into `../src/collective/blicca/galleryreflist/static/`.
 
 ```bash
 pnpm install
-pnpm build      # -> ../src/collective/blicca/galleryreflist/static/galleryreflist-block.{js,css,js.map}
+pnpm build      # -> ../src/collective/blicca/galleryreflist/static/galleryreflist-block.{js,css,js.map}, examples/*.jpg
 pnpm test       # reads the built bundle, so build first
 pnpm typecheck
 ```
@@ -19,6 +19,8 @@ and commit the result whenever `src/` changes.
 
 - `src/index.tsx`: the block entry; `install()` fetches the registered styles first.
 - `src/galleryreflist/data.ts`: the stored block, its seed and the canvas placeholders.
+- `src/galleryreflist/examples/`: the photos of those placeholders. The build copies them
+  into `static/examples/`; their credits are in the package's README.
 - `src/galleryreflist/schema.ts`: the sidebar form; the gallery's fields are the
   Reference List's own, addressed by path into the nested child.
 - `src/galleryreflist/styles.ts`: the registered styles, read from the site's vocabulary.

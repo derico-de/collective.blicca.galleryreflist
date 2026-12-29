@@ -1,5 +1,5 @@
 /** The block against Aurora's own registry, and the committed artifact's hygiene. */
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import config from '@plone/registry';
@@ -39,6 +39,13 @@ describe('bundle hygiene', () => {
       ),
     ].sort();
     expect(imported).toEqual(['@plone/registry', 'react', 'react-i18next', 'react/jsx-runtime']);
+  });
+
+  it('ships the example photos beside it and names no other host', () => {
+    const photos = [...source.matchAll(/new URL\("([^"]+\.jpg)", import\.meta\.url\)/g)].map((m) => m[1]);
+    expect(photos.sort()).toEqual(['examples/coast.jpg', 'examples/forest.jpg', 'examples/lake.jpg']);
+    for (const photo of photos) expect(existsSync(path.resolve(path.dirname(bundlePath), photo))).toBe(true);
+    expect(source).not.toMatch(/https?:\/\//);
   });
 
   it('ships its stylesheet scope-wrapped to the three roots', () => {

@@ -34,7 +34,8 @@ const WINDOW = { ...DESKTOP, viewport: { width: 1600, height: 1100 } };
 const FOLDER_ID = 'galleryreflist-e2e';
 const PAGE_ID = 'page';
 const BLOCK_ID = 'gallery-block';
-const CATS = [480, 640, 800].map((width) => `https://cataas.com/cat?filter=mono&width=${width}`);
+const EXAMPLES = ['lake.jpg', 'forest.jpg', 'coast.jpg'];
+const EXAMPLES_PATH = '/++plone++collective.blicca.galleryreflist/examples/';
 const IMAGES = [1, 2].map((n) => ({ id: `image-${n}`, title: `E2E image ${n}` }));
 const BLOCK = `[data-slate-editor] [data-block-id="${BLOCK_ID}"]`;
 const ROOT = `${BLOCK} section.galleryreflist`;
@@ -122,11 +123,11 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     blocks_layout: { items: [] },
   });
 
-  // The placeholder host stays out of the test: it answers with a pixel.
-  const catRequests = [];
-  await page.route('https://cataas.com/**', (route) => {
-    catRequests.push(route.request().url());
-    route.fulfill({ contentType: 'image/png', body: Buffer.from(PNG_B64, 'base64') });
+  const site = new URL(BASE).origin;
+  const outsideRequests = [];
+  page.on('request', (request) => {
+    const { origin, protocol } = new URL(request.url());
+    if (protocol.startsWith('http') && origin !== site) outsideRequests.push(request.url());
   });
 
   await login(page);
@@ -145,8 +146,22 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     'A few words that introduce the items below.',
     'seed: the text',
   );
-  expectEqual(await sources(page.locator(`${ROOT} .referencelist img`)), CATS, 'seed: the examples');
-  expectEqual(CATS.filter((url) => catRequests.includes(url)), CATS, 'seed: the browser asks for the exact placeholder URLs');
+  const examples = page.locator(`${ROOT} .referencelist img`);
+  await examples.last().scrollIntoViewIfNeeded();
+  await page
+    .waitForFunction((root) => [...document.querySelectorAll(`${root} img`)].every((image) => image.naturalWidth), ROOT, { timeout: 15000 })
+    .catch(() => {});
+  expectEqual(
+    (await sources(examples)).map((url) => url.split(EXAMPLES_PATH)[1]),
+    EXAMPLES,
+    'seed: the examples',
+  );
+  expectEqual(
+    await examples.evaluateAll((images) => images.map((image) => image.naturalWidth)),
+    [800, 800, 800],
+    'seed: every example photo loads',
+  );
+  expectEqual(outsideRequests, [], 'seed: the browser asks no other host');
   const canvasType = await type(heading);
   const canvasTextType = await type(text);
   await shoot(page, '1-seed');
@@ -200,7 +215,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
   expectEqual(stored.blocks.gallery.linkItems, false, 'saved: Link items lands in the nested gallery');
   expectEqual(stored.blocks.gallery.variation, 'summary', 'saved: the variation in the child');
   expectEqual(stored.blocks.heading.children[0].text, 'Our friends', 'saved: the heading');
-  expectEqual(JSON.stringify(stored).includes('cataas'), false, 'saved: no placeholder is stored');
+  expectEqual(JSON.stringify(stored).includes(EXAMPLES_PATH), false, 'saved: no placeholder is stored');
 
   const asOwner = await page.context().storageState();
   const owner = await newContext(browser, seen, { ...WINDOW, storageState: asOwner });
@@ -211,7 +226,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
   expectEqual(canvasType, await type(published.locator('h3').first()), 'the canvas heading has the public type');
   expectEqual(canvasTextType, await type(published.locator('p').first()), 'the canvas text has the public type');
   expectEqual(await published.locator('.referencelist').count(), 0, 'public: no gallery before references');
-  expectEqual((await view.content()).includes('cataas'), false, 'public: no placeholder');
+  expectEqual((await view.content()).includes(EXAMPLES_PATH), false, 'public: no placeholder');
 
   // -- 5. picking references -------------------------------------------------
   await page.goto(edit, { waitUntil: 'domcontentloaded' });
@@ -234,9 +249,9 @@ run('gallery-reflist', async (page, { browser, seen }) => {
   await page.locator('.content-browser .preview .levelToolbar button.btn-primary').click();
   await page.locator('.content-browser').waitFor({ state: 'detached', timeout: 10000 });
   await page
-    .waitForFunction((root) => !document.querySelector(root).innerHTML.includes('cataas'), ROOT, { timeout: 15000 })
+    .waitForFunction(([root, examplesPath]) => !document.querySelector(root).innerHTML.includes(examplesPath), [ROOT, EXAMPLES_PATH], { timeout: 15000 })
     .catch(() => {});
-  expectEqual((await page.locator(ROOT).innerHTML()).includes('cataas'), false, 'picked: the examples are gone');
+  expectEqual((await page.locator(ROOT).innerHTML()).includes(EXAMPLES_PATH), false, 'picked: the examples are gone');
   expectEqual(await page.locator(`${ROOT} .referencelist-notice`).count(), 0, 'picked: the notice is gone');
   expectEqual(
     (await page.locator(`${ROOT} .referencelist article :is(h2, h3, h4)`).allTextContents()).map((t) => t.trim()),
@@ -261,7 +276,7 @@ run('gallery-reflist', async (page, { browser, seen }) => {
     'public: the real items',
   );
   expectEqual(await published.locator('.referencelist article :is(h2, h3, h4) a').count(), 0, 'public: Link items off, no title links');
-  expectEqual((await view.content()).includes('cataas'), false, 'public: still no placeholder');
+  expectEqual((await view.content()).includes(EXAMPLES_PATH), false, 'public: still no placeholder');
   const widths = await published.evaluate((root) => {
     const { paddingLeft, paddingRight } = getComputedStyle(root);
     return {

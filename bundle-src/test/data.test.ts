@@ -8,6 +8,8 @@ import {
   withText,
 } from '../src/galleryreflist/data';
 
+const EXAMPLES = ['lake.jpg', 'forest.jpg', 'coast.jpg'];
+
 describe('the seed', () => {
   it('holds the three children in order, with example words and no references', () => {
     const { blocks, blocks_layout } = seededData();
@@ -21,7 +23,7 @@ describe('the seed', () => {
   });
 
   it('never stores a placeholder', () => {
-    expect(JSON.stringify(seededData())).not.toContain('cataas');
+    expect(JSON.stringify(seededData())).not.toMatch(/examples\//);
   });
 });
 
@@ -43,6 +45,13 @@ describe('the placeholder gallery', () => {
 
   it('keeps the gallery settings', () => {
     expect(placeholderGallery({ variation: 'summary' }).variation).toBe('summary');
+  });
+
+  it('shows photos of the package itself, never of another host', () => {
+    const { items } = placeholderGallery() as { items: any[] };
+    const images = items.map((item) => item.image_scales.image[0]);
+    expect(images.map((image) => image.scales.preview.download.split('?')[0])).toEqual(EXAMPLES);
+    images.forEach((image) => expect(image.base_path).toMatch(/^\/(?!\/).*\/examples$/));
   });
 
   it('counts as nothing picked only while the list is empty', () => {

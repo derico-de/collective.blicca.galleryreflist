@@ -21,11 +21,11 @@ whose list and content picker it nests. The block's `@type` is
 
 The three variations on a page:
 
-![Gallery sections in the Default, Feature and Compact variation](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/variations.png)
+![Gallery sections in the Default, Feature and Compact variation](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/variations.jpg)
 
-The block in the editor:
+The block in the editor, with three pages picked as references:
 
-![A gallery section in the Feature variation on the editor canvas and its settings in the sidebar](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/editor.png)
+![A gallery section in the Feature variation on the editor canvas and its settings in the sidebar](https://raw.githubusercontent.com/derico-de/collective.blicca.galleryreflist/main/docs/screenshots/editor.jpg)
 
 ## Features
 
@@ -33,7 +33,8 @@ The block in the editor:
   text and three example images, so the author sees the finished section at
   once.
 - **Examples that stay out of the page.** The example images exist on the
-  editor canvas only and are never saved. They disappear as soon as references
+  editor canvas only and are never saved. They ship with the package, so the
+  editor loads nothing from another site. They disappear as soon as references
   are picked. The heading and text are ordinary saved content, so an author
   replaces them.
 - **The real Reference List.** List layout, Link items and the content picker
@@ -195,7 +196,19 @@ an alpha release. Scaffold it with `plonecli add upgrade_step`.
 
 ## License
 
-GPL-2.0-or-later
+GPL-2.0-or-later, except for the photos.
+
+The photos come from [Unsplash](https://unsplash.com). They are cropped and
+resized, and stay under the [Unsplash License](https://unsplash.com/license).
+
+| Photo | Photographer | Used in |
+|---|---|---|
+| [Lake](https://unsplash.com/photos/GA09PKfRIQY) | Adam Vradenburg | example image |
+| [Forest](https://unsplash.com/photos/H8vhhepiiaU) | Maksim Shutov | example image |
+| [Coast](https://unsplash.com/photos/LmTgQa7pqw0) | Peter Mason | example image |
+| [Lighthouse](https://unsplash.com/photos/l5b_Jd8Ttfg) | Courtney Corlew | screenshots |
+| [Bridge](https://unsplash.com/photos/-mK2fgnHQ0Y) | Fabien TWB | screenshots |
+| [Vineyard](https://unsplash.com/photos/0AgtPoAARtE) | Dan Meyers | screenshots |
 
 ## Author
 

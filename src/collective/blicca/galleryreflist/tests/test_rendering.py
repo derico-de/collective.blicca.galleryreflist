@@ -72,7 +72,7 @@ class TestRendering:
 
     def test_no_placeholders_and_no_gallery_without_references(self):
         html = self.render(block_data())
-        assert "cataas" not in html
+        assert "/examples/" not in html
         assert "referencelist" not in html
         assert "A heading" in html
 

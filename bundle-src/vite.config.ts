@@ -42,6 +42,8 @@ function assertNoSharedInBundle(): Plugin {
 }
 
 export default defineConfig({
+  // The bundle finds its photos next to its own URL, wherever Plone serves it.
+  base: './',
   esbuild: {
     jsx: 'automatic',
     // Read by the esbuild CSS minifier too: it strips comments and
@@ -86,7 +88,8 @@ export default defineConfig({
     rollupOptions: {
       external: SHARED_MODULES,
       output: {
-        assetFileNames: 'galleryreflist-block.[ext]',
+        assetFileNames: ({ names }) =>
+          names[0]?.endsWith('.jpg') ? 'examples/[name][extname]' : 'galleryreflist-block.[ext]',
       },
     },
   },

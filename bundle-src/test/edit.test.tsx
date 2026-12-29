@@ -13,7 +13,7 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-const CATS = [480, 640, 800].map((width) => `https://cataas.com/cat?filter=mono&width=${width}`);
+const EXAMPLES = ['lake.jpg', 'forest.jpg', 'coast.jpg'];
 const picked = { '@id': 'http://site/Plone/a', UID: 'ua', title: 'Picked item' };
 
 function withReferences() {
@@ -123,14 +123,14 @@ describe('the gallery on the canvas', () => {
   it('shows the example images until references are picked', () => {
     const { container } = render(<GalleryReflistEdit block="b1" data={seededData()} />);
     const images = [...container.querySelectorAll('.referencelist img')];
-    expect(images.map((image) => image.getAttribute('src'))).toEqual(CATS);
+    expect(images.map((image) => image.getAttribute('src')?.split(/\/examples\/|\?/)[1])).toEqual(EXAMPLES);
     expect(container.querySelector('.referencelist.variation-grid')).toBeTruthy();
     expect(container.querySelector('.referencelist-notice')?.textContent).toContain('Example images');
   });
 
   it('shows the real items as soon as references are set', () => {
     const { container } = render(<GalleryReflistEdit block="b1" data={withReferences()} />);
-    expect(container.innerHTML).not.toContain('cataas');
+    expect(container.innerHTML).not.toContain('/examples/');
     expect(container.querySelector('.referencelist')?.textContent).toContain('Picked item');
     expect(container.querySelector('.referencelist-notice')).toBeNull();
   });
@@ -153,7 +153,7 @@ describe('the view', () => {
 
   it('never shows placeholders or an empty gallery', () => {
     const { container } = render(<GalleryReflistView data={seededData()} />);
-    expect(container.innerHTML).not.toContain('cataas');
+    expect(container.innerHTML).not.toContain('/examples/');
     expect(container.querySelector('.referencelist')).toBeNull();
   });
 
